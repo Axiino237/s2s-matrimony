@@ -136,7 +136,7 @@ const PremiumPage = () => {
         return;
       }
 
-      const razorpayKey = import.meta.env.VITE_RAZORPAY_KEY_ID || order.key;
+      const razorpayKey = order.key || import.meta.env.VITE_RAZORPAY_KEY_ID;
       const orderId = order.order_id || order.id || order.razorpayOrderId || order.orderId;
 
       toast.dismiss(toastId);

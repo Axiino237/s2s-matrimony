@@ -86,7 +86,7 @@ export const RazorpayCheckoutButton: React.FC<RazorpayCheckoutButtonProps> = ({
       if (receipt) orderPayload.receipt = receipt;
 
       const orderData = await paymentsApi.createOrder(orderPayload);
-      const razorpayKey = import.meta.env.VITE_RAZORPAY_KEY_ID || orderData.key;
+      const razorpayKey = orderData.key || import.meta.env.VITE_RAZORPAY_KEY_ID;
       const orderId = orderData.order_id || orderData.id || orderData.razorpayOrderId || orderData.orderId;
 
       toast.dismiss(toastId);
