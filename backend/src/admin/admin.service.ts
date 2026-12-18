@@ -1051,21 +1051,66 @@ export class AdminService {
       },
     ];
 
+    const userIds = Array.from(
+      new Set(
+        dbLogs
+          .flatMap((l: any) => [l.userId, l.adminId])
+          .filter((id): id is string => typeof id === 'string' && id.length > 0),
+      ),
+    );
+    const relatedUsers = userIds.length
+      ? await this.prisma.user
+          .findMany({
+            where: { id: { in: userIds } },
+            select: {
+              id: true,
+              email: true,
+              profile: { select: { firstName: true, lastName: true, displayName: true } },
+            },
+          })
+          .catch(() => [])
+      : [];
+    const userMap = new Map<string, any>(relatedUsers.map((u: any) => [u.id, u]));
+
+    const classifyLog = (action: string, entity: string) => {
+      const act = (action || '').toUpperCase();
+      const ent = (entity || '').toUpperCase();
+      if (act.includes('SECURITY') || act.includes('FAILED') || act.includes('BAN') || act.includes('SUSPEND') || act.includes('BLOCK')) {
+        return { type: 'SECURITY', status: 'SECURITY_ALERT' };
+      }
+      if (act.includes('PAYMENT') || act.includes('PLAN') || act.includes('SUBSCRIPTION') || act.includes('PURCHASE') || act.includes('REFUND') || ent === 'PAYMENT') {
+        return { type: 'PAYMENT', status: 'SUCCESS' };
+      }
+      if (act.includes('SYSTEM') || act.includes('BACKUP') || act.includes('MAINTENANCE') || act.includes('SETTING') || act.includes('BACKFILL')) {
+        return { type: 'SYSTEM_EVENT', status: 'SUCCESS' };
+      }
+      if (act.includes('USER_LOGIN') || act.includes('USER_REGISTERED') || act.includes('PROFILE_') || act.includes('INTEREST_') || act.includes('MESSAGE_') || act.includes('PHOTO_')) {
+        return { type: 'USER_ACTIVITY', status: 'SUCCESS' };
+      }
+      return { type: 'ADMIN_ACTION', status: 'SUCCESS' };
+    };
+
     const combined = dbLogs.length > 0
-      ? dbLogs.map((l: any) => ({
-          id: l.id,
-          action: l.action,
-          entity: l.entity,
-          entityId: l.entityId || '-',
-          userEmail: l.userId || 'System',
-          userName: l.adminId ? 'Admin User' : 'Member User',
-          details: `${l.action} on ${l.entity}`,
-          ipAddress: l.ipAddress || '127.0.0.1',
-          userAgent: l.userAgent || 'Web Browser',
-          status: 'SUCCESS',
-          type: 'ADMIN_ACTION',
-          createdAt: l.createdAt,
-        }))
+      ? dbLogs.map((l: any) => {
+          const performer = userMap.get(l.adminId || l.userId);
+          const profileName = performer?.profile?.displayName || [performer?.profile?.firstName, performer?.profile?.lastName].filter(Boolean).join(' ').trim();
+          const newValEmail = typeof l.newValue === 'object' && l.newValue ? (l.newValue as any).email : undefined;
+          const { type: logType, status } = classifyLog(l.action, l.entity);
+          return {
+            id: l.id,
+            action: l.action,
+            entity: l.entity,
+            entityId: l.entityId || '-',
+            userEmail: performer?.email || newValEmail || l.userId || 'System',
+            userName: profileName || (l.action?.includes('ADMIN') ? 'Admin User' : performer?.email?.split('@')[0] || 'Member User'),
+            details: `${l.action} on ${l.entity}`,
+            ipAddress: l.ipAddress || '127.0.0.1',
+            userAgent: l.userAgent || 'Web Browser',
+            status,
+            type: logType,
+            createdAt: l.createdAt,
+          };
+        })
       : defaultLogs;
 
     const filtered = type && type !== 'ALL'

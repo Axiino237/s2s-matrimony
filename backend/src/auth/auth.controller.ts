@@ -36,6 +36,19 @@ export class AuthController {
     });
   }
 
+  private extractClientMeta(req: Request) {
+    const forwarded = req.headers['x-forwarded-for'];
+    const rawIp = Array.isArray(forwarded)
+      ? forwarded[0]
+      : typeof forwarded === 'string'
+        ? forwarded.split(',')[0].trim()
+        : (req.headers['x-real-ip'] as string) || req.ip || '127.0.0.1';
+    const ipAddress = String(rawIp || '127.0.0.1').replace(/^::ffff:/, '');
+    const ua = req.headers['user-agent'];
+    const userAgent = typeof ua === 'string' && ua.trim() ? ua.trim().slice(0, 250) : 'Web Browser';
+    return { ipAddress, userAgent };
+  }
+
   private sendAuthResponse(res: Response, authResponse: Awaited<ReturnType<AuthService['login']>>) {
     const { refreshToken, ...body } = authResponse;
     this.attachRefreshCookie(res, refreshToken);
@@ -54,23 +67,23 @@ export class AuthController {
   @Post('verify-otp')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Verify OTP and return JWT tokens' })
-  async verifyOtp(@Body() dto: VerifyOtpDto, @Res({ passthrough: true }) res: Response) {
-    return this.sendAuthResponse(res, await this.authService.verifyOtpAndLogin(dto));
+  async verifyOtp(@Body() dto: VerifyOtpDto, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    return this.sendAuthResponse(res, await this.authService.verifyOtpAndLogin(dto, this.extractClientMeta(req)));
   }
 
   @Public()
   @Post('register')
   @ApiOperation({ summary: 'Register a new user profile' })
-  async register(@Body() dto: RegisterDto, @Res({ passthrough: true }) res: Response) {
-    return this.sendAuthResponse(res, await this.authService.register(dto));
+  async register(@Body() dto: RegisterDto, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    return this.sendAuthResponse(res, await this.authService.register(dto, this.extractClientMeta(req)));
   }
 
   @Public()
   @Post('login')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Login with email & password' })
-  async login(@Body() dto: LoginDto, @Res({ passthrough: true }) res: Response) {
-    return this.sendAuthResponse(res, await this.authService.login(dto));
+  async login(@Body() dto: LoginDto, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    return this.sendAuthResponse(res, await this.authService.login(dto, this.extractClientMeta(req)));
   }
 
   @Public()

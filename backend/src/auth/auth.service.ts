@@ -35,7 +35,7 @@ export class AuthService {
     return !this.isProduction && this.configService.get<string>('ALLOW_DEV_AUTH', 'true') === 'true';
   }
 
-  async register(dto: RegisterDto) {
+  async register(dto: RegisterDto, meta?: { ipAddress?: string; userAgent?: string }) {
     assertAllowedEmailDomain(dto.email);
     const isMaintenance = await checkIsMaintenanceModeActive(this.prisma);
     if (isMaintenance) {
@@ -302,8 +302,8 @@ export class AuthService {
           entity: 'User',
           entityId: user.id,
           userId: user.id,
-          ipAddress: '127.0.0.1',
-          userAgent: 'Web Browser',
+          ipAddress: meta?.ipAddress || '127.0.0.1',
+          userAgent: meta?.userAgent || 'Web Browser',
           newValue: {
             email: user.email,
             phone: user.phone,
@@ -348,7 +348,7 @@ export class AuthService {
     }
   }
 
-  async login(dto: LoginDto) {
+  async login(dto: LoginDto, meta?: { ipAddress?: string; userAgent?: string }) {
     let user;
     try {
       const input = (dto.email || '').trim();
@@ -383,6 +383,17 @@ export class AuthService {
 
     const isMatch = await bcrypt.compare(dto.password, user.passwordHash);
     if (!isMatch) {
+      this.prisma.auditLog.create({
+        data: {
+          action: 'SECURITY_FAILED_LOGIN',
+          entity: 'Auth',
+          entityId: user.id,
+          userId: user.id,
+          ipAddress: meta?.ipAddress || '127.0.0.1',
+          userAgent: meta?.userAgent || 'Web Browser',
+          newValue: { email: user.email, reason: 'Invalid password' },
+        },
+      }).catch(() => null);
       throw new UnauthorizedException('Invalid email or password');
     }
 
@@ -415,8 +426,8 @@ export class AuthService {
         entity: 'Auth',
         entityId: user.id,
         userId: user.id,
-        ipAddress: '127.0.0.1',
-        userAgent: 'Web Browser',
+        ipAddress: meta?.ipAddress || '127.0.0.1',
+        userAgent: meta?.userAgent || 'Web Browser',
         newValue: {
           email: user.email,
           role: roles[0] || 'MEMBER',
@@ -428,7 +439,7 @@ export class AuthService {
     return this.generateAuthResponse(user.id, user.email, user.phone, roles, membershipTier);
   }
 
-  async verifyOtpAndLogin(dto: VerifyOtpDto) {
+  async verifyOtpAndLogin(dto: VerifyOtpDto, meta?: { ipAddress?: string; userAgent?: string }) {
     const phoneDigits = dto.phone ? dto.phone.replace(/\D/g, '') : '';
     const last10 = phoneDigits.slice(-10);
     const formattedPhone = dto.phone.startsWith('+') ? dto.phone : `+91${last10 || dto.phone}`;
@@ -618,8 +629,8 @@ export class AuthService {
           entity: 'Auth',
           entityId: user.id,
           userId: user.id,
-          ipAddress: '127.0.0.1',
-          userAgent: 'Web Browser',
+          ipAddress: meta?.ipAddress || '127.0.0.1',
+          userAgent: meta?.userAgent || 'Web Browser',
           newValue: {
             phone: user.phone,
             authMethod: 'OTP',
