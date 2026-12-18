@@ -348,7 +348,14 @@ export class SearchService {
           skip: query.tab === 'Premium' ? 0 : skip, // For premium tab, fetch & filter accurately
           take: query.tab === 'Premium' ? 100 : limit,
           include: {
-            photos: true,
+            photos: {
+              orderBy: [
+                { isMain: 'desc' },
+                { order: 'asc' },
+                { createdAt: 'asc' },
+              ],
+              take: 1,
+            },
             education: true,
             occupation: true,
             community: true,
@@ -368,7 +375,7 @@ export class SearchService {
         let profilesWithScores = profiles
           .map((p) => {
             const targetEval = this.eliteQualService.evaluateProfile(p, threshold);
-            if (!this.eliteQualService.isProfileVisibleToViewer(viewerStatus, targetEval.eliteStatus)) {
+            if (!hasElitePerm && !this.eliteQualService.isProfileVisibleToViewer(viewerStatus, targetEval.eliteStatus)) {
               return null;
             }
 
@@ -376,6 +383,12 @@ export class SearchService {
             delete plain.assetValue;
             delete plain.bankBalance;
             delete plain.netWorth;
+            if (Array.isArray(plain.photos)) {
+              plain.photos = plain.photos.map((ph: any) => ({
+                ...ph,
+                url: ph.url && String(ph.url).startsWith('data:') ? `/api/v1/profiles/photos/${ph.id}` : ph.url,
+              }));
+            }
             const plan = p.membership?.plan;
             const features: string[] = Array.isArray(plan?.features) ? (plan.features as string[]) : [];
             const hasHighlight = (plan as any)?.hasProfileHighlight || features.some((f) => String(f).toLowerCase().includes('highlight') || String(f).toLowerCase().includes('priority'));

@@ -1,4 +1,5 @@
-import { Controller, Get, Patch, Post, Delete, Param, Body, Query, UseGuards, Req, ForbiddenException } from '@nestjs/common';
+import { Controller, Get, Patch, Post, Delete, Param, Body, Query, UseGuards, Req, Res, ForbiddenException } from '@nestjs/common';
+import type { Response } from 'express';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { ProfilesService } from './profiles.service';
 import { BiodataParserService } from './biodata-parser.service';
@@ -106,6 +107,19 @@ export class ProfilesController {
       throw new ForbiddenException('Only Elite members or administrators can trigger horoscope backfill.');
     }
     return this.horoscopeMatchingService.backfillAllEligible();
+  }
+
+  @Public()
+  @Get('photos/:id')
+  @ApiOperation({ summary: 'Serve cached profile photo binary by photo ID' })
+  async servePhoto(@Param('id') id: string, @Res() res: Response) {
+    const result = await this.profilesService.getPhotoBinary(id);
+    if ('redirectUrl' in result) {
+      return res.redirect(result.redirectUrl);
+    }
+    res.setHeader('Content-Type', result.mimeType);
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    return res.send(result.buffer);
   }
 
   @Get(':id')

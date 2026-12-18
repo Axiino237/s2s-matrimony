@@ -243,6 +243,7 @@ export class AdminService {
                     { order: 'asc' },
                     { createdAt: 'asc' },
                   ],
+                  take: 1,
                 },
                 horoscope: true,
                 family: true,
@@ -300,6 +301,21 @@ export class AdminService {
             profile: prof
               ? {
                   ...prof,
+                  photos: Array.isArray(prof.photos)
+                    ? prof.photos.map((ph: any) => ({
+                        ...ph,
+                        url: ph.url && String(ph.url).startsWith('data:') ? `/api/v1/profiles/photos/${ph.id}` : ph.url,
+                      }))
+                    : prof.photos,
+                  horoscope: prof.horoscope
+                    ? {
+                        ...prof.horoscope,
+                        horoscopeFile:
+                          prof.horoscope.horoscopeFile && String(prof.horoscope.horoscopeFile).startsWith('data:')
+                            ? null
+                            : prof.horoscope.horoscopeFile,
+                      }
+                    : prof.horoscope,
                   membershipCategory,
                   membershipTier: planTier,
                   planTier,

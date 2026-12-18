@@ -29,6 +29,24 @@ export class ProfilesService {
     @Optional() private readonly horoscopeMatchingService?: HoroscopeMatchingService,
   ) { }
 
+  async getPhotoBinary(photoId: string): Promise<{ buffer: Buffer; mimeType: string } | { redirectUrl: string }> {
+    const photo = await this.prisma.profilePhoto.findUnique({ where: { id: photoId } });
+    if (!photo || photo.status === 'REJECTED' || !photo.url) {
+      throw new NotFoundException('Photo not found');
+    }
+    const match = photo.url.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,([\s\S]+)$/);
+    if (match) {
+      return {
+        mimeType: match[1],
+        buffer: Buffer.from(match[2], 'base64'),
+      };
+    }
+    if (photo.url.startsWith('http://') || photo.url.startsWith('https://')) {
+      return { redirectUrl: photo.url };
+    }
+    throw new NotFoundException('Photo not found');
+  }
+
   async getProfileByUserId(userId: string) {
     try {
       let profile: any = await this.prisma.profile.findUnique({
