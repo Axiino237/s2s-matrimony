@@ -17,15 +17,32 @@ export const STARS = ['Ashwini','Bharani','Krittika','Rohini','Mrigashirsha','Ar
 export const RASIS = ['Mesha','Rishabha','Mithuna','Kataka','Simha','Kanya','Tula','Vrischika','Dhanu','Makara','Kumbha','Meena'];
 export const DOSHAMS = [
   'No Dosham',
-  'Sevvai Dosham (செவ்வாய் தோஷம்)',
-  'Rahu Kethu Dosham (ராகு கேது தோஷம்)',
-  'Kaala Sarpa Dosham (கால சர்ப்ப தோஷம்)',
-  'Pithru Dosham (பித்ரு தோஷம்)',
-  'Kalathira Dosham (களத்திர தோஷம்)',
-  'Naga Dosham (நாக தோஷம்)',
-  'Sani Dosham (சனி தோஷம்)',
-  'Guru Dosham (குரு தோஷம்)',
+  'Sevvai Dosham',
+  'Rahu Kethu Dosham',
+  'Kaala Sarpa Dosham',
+  'Pithru Dosham',
+  'Kalathira Dosham',
+  'Naga Dosham',
+  'Sani Dosham',
+  'Guru Dosham',
 ];
+
+export const BILINGUAL_DOSHAMS = [
+  { value: 'No Dosham', label: 'No Dosham' },
+  { value: 'Sevvai Dosham', label: 'Sevvai Dosham (செவ்வாய் தோஷம்)' },
+  { value: 'Rahu Kethu Dosham', label: 'Rahu Kethu Dosham (ராகு கேது தோஷம்)' },
+  { value: 'Kaala Sarpa Dosham', label: 'Kaala Sarpa Dosham (கால சர்ப்ப தோஷம்)' },
+  { value: 'Pithru Dosham', label: 'Pithru Dosham (பித்ரு தோஷம்)' },
+  { value: 'Kalathira Dosham', label: 'Kalathira Dosham (களத்திர தோஷம்)' },
+  { value: 'Naga Dosham', label: 'Naga Dosham (நாக தோஷம்)' },
+  { value: 'Sani Dosham', label: 'Sani Dosham (சனி தோஷம்)' },
+  { value: 'Guru Dosham', label: 'Guru Dosham (குரு தோஷம்)' },
+];
+
+export function normalizeDosham(val?: string | null): string {
+  if (!val) return '';
+  return String(val).replace(/\s*\([^)]*\)\s*/g, '').trim();
+}
 
 export const BILINGUAL_STARS = [
   { value: 'Ashwini', label: 'Ashwini (அஸ்வினி)' },

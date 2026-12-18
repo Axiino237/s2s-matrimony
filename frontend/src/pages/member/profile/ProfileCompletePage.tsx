@@ -38,7 +38,7 @@ const STEPS = [
   { id: 3, label: 'Location',        icon: MapPin,        color: 'from-primary to-primary-dark' },
   { id: 4, label: 'Family',          icon: Users,         color: 'from-primary to-primary-dark' },
   { id: 5, label: 'Lifestyle',       icon: Heart,         color: 'from-primary to-primary-dark' },
-  { id: 6, label: 'Partner Pref.',   icon: Sliders,       color: 'from-primary to-primary-dark' },
+  { id: 6, label: 'Partner Preferences', icon: Sliders,     color: 'from-primary to-primary-dark' },
   { id: 7, label: 'Profile Photo',   icon: ImageIcon,     color: 'from-primary to-primary-dark' },
 ];
 
@@ -57,19 +57,10 @@ const CASTE_SUBCASTES: Record<string, string[]> = {
   'Reddy': ['Kamma Reddy', 'Desuru Reddy', 'Pokanati Reddy'],
 };
 
+import { BILINGUAL_DOSHAMS, normalizeDosham } from '../../../constants/index';
+
 const STARS = ['Ashwini','Bharani','Krittika','Rohini','Mrigashirsha','Ardra','Punarvasu','Pushya','Ashlesha','Magha','Purva Phalguni','Uttara Phalguni','Hasta','Chitra','Swati','Vishakha','Anuradha','Jyeshtha','Mula','Purva Ashadha','Uttara Ashadha','Shravana','Dhanishta','Shatabhisha','Purva Bhadrapada','Uttara Bhadrapada','Revati'];
 const RASIS = ['Mesha','Rishabha','Mithuna','Kataka','Simha','Kanya','Tula','Vrischika','Dhanu','Makara','Kumbha','Meena'];
-const DOSHAMS = [
-  'No Dosham',
-  'Sevvai Dosham (செவ்வாய் தோஷம்)',
-  'Rahu Kethu Dosham (ராகு கேது தோஷம்)',
-  'Kaala Sarpa Dosham (கால சர்ப்ப தோஷம்)',
-  'Pithru Dosham (பித்ரு தோஷம்)',
-  'Kalathira Dosham (களத்திர தோஷம்)',
-  'Naga Dosham (நாக தோஷம்)',
-  'Sani Dosham (சனி தோஷம்)',
-  'Guru Dosham (குரு தோஷம்)',
-];
 
 // Planet choices for 12-box chart grids
 const PLANETS = ['சூரி', 'சந்', 'செவ்', 'புத', 'குரு', 'சுக்', 'சனி', 'ராகு', 'கேது', 'லக்'];
@@ -154,7 +145,8 @@ const Textarea = ({ label, required, error, id, name, ...props }: any) => {
 const ProfileCompletePage = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { user, fetchMe } = useAuthStore();
+  const { user, fetchMe, isElite } = useAuthStore();
+  const isEliteMember = isElite();
 
   const [currentStep, setCurrentStep] = useState(0);
   const [saving, setSaving] = useState(false);
@@ -335,7 +327,7 @@ const ProfileCompletePage = () => {
             star: normalizeStar(p.horoscope?.star || p.star || prev.star),
             starPadam: p.horoscope?.starPadam ? String(p.horoscope.starPadam) : prev.starPadam,
             rasi: normalizeRasi(p.horoscope?.rasi || p.rasi || prev.rasi),
-            dosham: p.horoscope?.dosham || p.dosham || prev.dosham || 'No Dosham',
+            dosham: normalizeDosham(p.horoscope?.dosham || p.dosham) || prev.dosham || 'No Dosham',
             dasaBalance: p.horoscope?.dasaBalance || prev.dasaBalance,
             timeOfBirth: formatTo24HourTime(p.horoscope?.birthTime || p.timeOfBirth || prev.timeOfBirth),
             placeOfBirth: p.horoscope?.placeOfBirth || p.placeOfBirth || prev.placeOfBirth,
@@ -415,7 +407,9 @@ const ProfileCompletePage = () => {
             amsamChart: p.amsamChart || p.horoscope?.amsamChart || p.horoscope?.horoscopeData?.amsamChart || p.horoscope?.horoscopeData?.navamsamChart || prev.amsamChart || {},
           }));
         }
-      } catch {
+      } catch (err) {
+        console.error('Failed to load profile from /profiles/me:', err);
+        toast.error('Could not load saved profile details. Showing basic account info.', { id: 'load-profile-error' });
         if (user) {
           setForm((prev) => ({
             ...prev,
@@ -976,7 +970,7 @@ const ProfileCompletePage = () => {
         </Select>
 
         <Select label="Dosham" value={form.dosham} onChange={(e: any) => set('dosham', e.target.value)}>
-          {DOSHAMS.map(d => <option key={d} value={d}>{d}</option>)}
+          {BILINGUAL_DOSHAMS.map(d => <option key={d.value} value={d.value}>{d.label}</option>)}
         </Select>
 
         <Input label="Dasa Balance / Dasa Irupu (தசா இருப்பு)" value={form.dasaBalance} onChange={(e: any) => set('dasaBalance', e.target.value)} placeholder="e.g. Guru, Year-10, Month-3, Day-14" />
@@ -1270,54 +1264,22 @@ const ProfileCompletePage = () => {
         <option value="Quarters">Quarters (குவாட்டர்ஸ்)</option>
       </Select>
       <Input label="Property Details (சொத்து விவரங்கள்)" value={form.propertyDetails} onChange={(e: any) => set('propertyDetails', e.target.value)} placeholder="e.g. 2 PLOTS, CHENNAI" />
-      <Input
-        label="Asset Value (சொத்து மதிப்பு) (₹)"
-        type="number"
-        value={form.assetValue}
-        onChange={(e: any) => {
-          const val = e.target.value;
-          set('assetValue', val);
-          const av = Number(val) || 0;
-          const bb = Number(form.bankBalance) || 0;
-          if (val === '' && (form.bankBalance === '' || !form.bankBalance)) {
-            set('netWorth', '');
-          } else {
-            set('netWorth', String(av + bb));
-          }
-        }}
-        placeholder="e.g. 5000000"
-      />
-      <Input
-        label="Bank Balance (வங்கி இருப்பு) (₹)"
-        type="number"
-        value={form.bankBalance}
-        onChange={(e: any) => {
-          const val = e.target.value;
-          set('bankBalance', val);
-          const av = Number(form.assetValue) || 0;
-          const bb = Number(val) || 0;
-          if (val === '' && (form.assetValue === '' || !form.assetValue)) {
-            set('netWorth', '');
-          } else {
-            set('netWorth', String(av + bb));
-          }
-        }}
-        placeholder="e.g. 500000"
-      />
-      <div className="sm:col-span-2">
-        <Input
-          label="Net Worth (நிகர மதிப்பு) (₹) (Private)"
-          type="number"
-          value={form.netWorth}
-          onChange={(e: any) => set('netWorth', e.target.value)}
-          placeholder="e.g. 5500000"
-        />
-        {form.netWorth && Number(form.netWorth) > 0 && (
-          <p className="text-xs text-primary-600 font-medium mt-1">
-            ₹ {Number(form.netWorth).toLocaleString('en-IN')}
-          </p>
-        )}
-      </div>
+      {isEliteMember && (
+        <div className="sm:col-span-2">
+          <Input
+            label="Net Worth (நிகர மதிப்பு) (₹) (Private)"
+            type="number"
+            value={form.netWorth}
+            onChange={(e: any) => set('netWorth', e.target.value)}
+            placeholder="e.g. 5500000"
+          />
+          {form.netWorth && Number(form.netWorth) > 0 && (
+            <p className="text-xs text-primary-600 font-medium mt-1">
+              ₹ {Number(form.netWorth).toLocaleString('en-IN')}
+            </p>
+          )}
+        </div>
+      )}
       <Select label="Food Preference" value={form.diet} onChange={(e: any) => set('diet', e.target.value)}>
         <option value="VEG">Vegetarian</option>
         <option value="NON_VEG">Non-Vegetarian</option>

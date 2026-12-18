@@ -255,6 +255,12 @@ export const OFFICIAL_PERMISSIONS: PermissionGroup[] = [
       { key: 'member:viewers', label: 'View Members Who Viewed Profile History' },
     ],
   },
+  {
+    category: '👑 Elite Profile Visibility',
+    perms: [
+      { key: 'elite:visibility', label: 'View Elite Member Profiles (Search, Profile View & All Members)' },
+    ],
+  },
 ];
 
 export const ALL_PERM_KEYS = OFFICIAL_PERMISSIONS.flatMap((g) => g.perms.map((p) => p.key));

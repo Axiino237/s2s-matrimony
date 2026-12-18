@@ -7,7 +7,7 @@ import { profilesApi } from '../../../services/profiles.service';
 import { useAuthStore } from '../../../store/auth.store';
 import { useSettingsStore } from '../../../store/settings.store';
 import SEO from '../../../components/common/SEO';
-import { STARS, RASIS, DOSHAMS, CASTE_SUBCASTES, BILINGUAL_STARS, BILINGUAL_RASIS, normalizeStar, normalizeRasi } from '../../../constants/index';
+import { STARS, RASIS, DOSHAMS, BILINGUAL_DOSHAMS, CASTE_SUBCASTES, BILINGUAL_STARS, BILINGUAL_RASIS, normalizeStar, normalizeRasi } from '../../../constants/index';
 import {
   getEffectiveUploadLimits,
   validateFileBatch,
@@ -1334,8 +1334,8 @@ export default function BiodataEntryPage() {
                   onChange={(e) => handleSet('dosham', e.target.value)}
                 >
                   <option value="">-- Select Dosham --</option>
-                  {DOSHAMS.map((d) => (
-                    <option key={d} value={d}>{d}</option>
+                  {BILINGUAL_DOSHAMS.map((d) => (
+                    <option key={d.value} value={d.value}>{d.label}</option>
                   ))}
                   {form.dosham && !DOSHAMS.includes(form.dosham) && (
                     <option value={form.dosham}>{form.dosham} (Custom)</option>

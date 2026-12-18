@@ -18,7 +18,6 @@ export class ProfilesController {
     private readonly horoscopeMatchingService: HoroscopeMatchingService,
   ) {}
 
-  @Public()
   @Post('parse-biodata')
   @ApiOperation({ summary: 'Parse matrimony biodata text/OCR and extract structured JSON' })
   async parseBiodata(

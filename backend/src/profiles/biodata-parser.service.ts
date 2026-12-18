@@ -222,36 +222,42 @@ export class BiodataParserService {
 
         this.logger.log(`📄 PDF validated: ${pageCount} page(s), ${pdfText.length} text chars.`);
 
-        // Primary: Native Gemini Multimodal PDF processing across all pages simultaneously
-        try {
-          const aiResult = await this.extractWithGeminiPdf(base64Data);
-          if (aiResult) {
-            this.logger.log(`✨ Gemini Multimodal successfully extracted structured biodata from PDF (${pageCount} pages)`);
-            return this.normalizeSchema(aiResult, pdfText || text);
-          }
-        } catch (pdfAiErr: any) {
-          this.logger.warn(`Gemini Multimodal PDF extraction note (${pdfAiErr?.message}), trying text/vision pipeline...`);
-        }
+        const isUsableText = pdfText.length >= 120 && pdfText.split(/\s+/).length >= 15;
 
-        // Secondary: Usable embedded text extraction
-        const isUsableText = pdfText.length >= 60 && pdfText.split(/\s+/).length >= 8;
-        if (isUsableText) {
+        // If PDF has clean embedded text and no visual chart, use cheap text-only extraction first
+        if (isUsableText && !hasVisualChartHint) {
           try {
             const aiResult = await this.extractWithGeminiText(pdfText);
             if (aiResult) {
-              const chartMissing = !aiResult.horoscope?.rasiChart || Object.keys(aiResult.horoscope.rasiChart).length === 0;
-              if (!hasVisualChartHint || !chartMissing) {
-                this.logger.log('✨ Gemini Text normalization successfully extracted biodata from direct PDF text');
-                return this.normalizeSchema(aiResult, pdfText);
-              }
-              this.logger.log('🔭 Visual horoscope chart detected in PDF text, attempting vision fallback...');
+              this.logger.log('✨ Gemini Text extracted biodata from direct PDF text');
+              return this.normalizeSchema(aiResult, pdfText);
             }
           } catch (textErr: any) {
-            this.logger.warn(`Text extraction fallback notice: ${textErr?.message}`);
+            this.logger.warn(`Text extraction notice: ${textErr?.message}`);
+          }
+          const textErrMsg = this.getQuotaOrAuthErrorMessage();
+          if (textErrMsg) {
+            throw new BadRequestException(textErrMsg);
           }
         }
 
-        // Tertiary: Vision page-rendering fallback
+        // Primary multimodal call for scanned PDFs or PDFs with visual horoscope charts
+        try {
+          const aiResult = await this.extractWithGeminiPdf(base64Data);
+          if (aiResult) {
+            this.logger.log(`✨ Gemini Multimodal extracted structured biodata from PDF (${pageCount} pages)`);
+            return this.normalizeSchema(aiResult, pdfText || text);
+          }
+        } catch (pdfAiErr: any) {
+          this.logger.warn(`Gemini Multimodal PDF note (${pdfAiErr?.message}), checking fallback...`);
+        }
+
+        const pdfErrMsg = this.getQuotaOrAuthErrorMessage();
+        if (pdfErrMsg) {
+          throw new BadRequestException(pdfErrMsg);
+        }
+
+        // Secondary fallback: Vision page-rendering if native PDF failed
         this.logger.log('🖼️ Running Gemini Vision page-rendering fallback for PDF...');
         return this.extractPdfWithVision(pdfBuffer, text || pdfText);
       }
@@ -528,12 +534,38 @@ If the uploaded document or image does NOT contain a visual Vedic horoscope char
   If no visual chart diagram exists, both rasiChart and amsamChart MUST BE null.`;
   }
 
+  private buildGenerationConfig() {
+    return {
+      responseMimeType: 'application/json',
+      temperature: 0.1,
+      maxOutputTokens: 2048,
+    };
+  }
+
+  private parseJsonResponse(text: string): any {
+    try {
+      return JSON.parse(text);
+    } catch {
+      const cleaned = text.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+      try {
+        return JSON.parse(cleaned);
+      } catch {
+        const firstBrace = cleaned.indexOf('{');
+        const lastBrace = cleaned.lastIndexOf('}');
+        if (firstBrace !== -1 && lastBrace > firstBrace) {
+          return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
+        }
+        throw new Error('Invalid JSON returned by AI');
+      }
+    }
+  }
+
   private async callGeminiApi(payload: any): Promise<any> {
     const apiKey = this.getGeminiApiKey();
     if (!apiKey) return null;
 
-    // Active verified Gemini models (deprecated 1.5 versions removed)
-    const models = ['gemini-3.8-flash', 'gemini-flash-latest', 'gemini-pro-latest'];
+    // Cost-optimized Flash models (avoid expensive Pro fallback & invalid model names)
+    const models = ['gemini-3.5-flash-lite', 'gemini-flash-latest'];
     for (const model of models) {
       const startTime = Date.now();
       try {
@@ -565,6 +597,7 @@ If the uploaded document or image does NOT contain a visual Vedic horoscope char
               message: 'AI service authorization error. Please check the API configuration or contact support.',
             };
             this.logger.error(`🚨 Gemini API forbidden / auth error (HTTP 403) on model ${model} in ${duration}ms: ${errText.substring(0, 200)}`);
+            break;
           } else {
             this.logger.warn(`Gemini (${model}) API error ${response.status} in ${duration}ms: ${errText.substring(0, 200)}`);
           }
@@ -573,15 +606,16 @@ If the uploaded document or image does NOT contain a visual Vedic horoscope char
 
         const data: any = await response.json();
         const duration = Date.now() - startTime;
+        const usage = data?.usageMetadata;
+        if (usage) {
+          this.logger.log(
+            `📊 Gemini (${model}) tokens: prompt=${usage.promptTokenCount ?? 0}, output=${usage.candidatesTokenCount ?? 0}, thinking=${usage.thoughtsTokenCount ?? 0}, total=${usage.totalTokenCount ?? 0}`,
+          );
+        }
         const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
         if (text) {
           this.logger.log(`✨ Gemini AI (${model}) responded successfully in ${duration}ms`);
-          try {
-            return JSON.parse(text);
-          } catch {
-            const cleaned = text.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
-            return JSON.parse(cleaned);
-          }
+          return this.parseJsonResponse(text);
         }
       } catch (err: any) {
         const duration = Date.now() - startTime;
@@ -612,10 +646,7 @@ If the uploaded document or image does NOT contain a visual Vedic horoscope char
           ],
         },
       ],
-      generationConfig: {
-        responseMimeType: 'application/json',
-        temperature: 0.1,
-      },
+      generationConfig: this.buildGenerationConfig(),
     };
 
     return this.callGeminiApi(payload);
@@ -639,10 +670,7 @@ If the uploaded document or image does NOT contain a visual Vedic horoscope char
           ],
         },
       ],
-      generationConfig: {
-        responseMimeType: 'application/json',
-        temperature: 0.1,
-      },
+      generationConfig: this.buildGenerationConfig(),
     };
 
     return this.callGeminiApi(payload);
@@ -657,10 +685,7 @@ If the uploaded document or image does NOT contain a visual Vedic horoscope char
           ],
         },
       ],
-      generationConfig: {
-        responseMimeType: 'application/json',
-        temperature: 0.1,
-      },
+      generationConfig: this.buildGenerationConfig(),
     };
 
     return this.callGeminiApi(payload);

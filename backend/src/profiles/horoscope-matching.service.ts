@@ -771,7 +771,7 @@ Return ONLY a valid JSON object matching this exact structure:
   }
 }`;
 
-      const models = ['gemini-flash-latest', 'gemini-3.8-flash'];
+      const models = ['gemini-3.5-flash-lite', 'gemini-flash-latest'];
       for (const model of models) {
         try {
           const controller = new AbortController();
@@ -792,6 +792,12 @@ Return ONLY a valid JSON object matching this exact structure:
 
           if (response.ok) {
             const data: any = await response.json();
+            const usage = data?.usageMetadata;
+            if (usage) {
+              this.logger.log(
+                `📊 Horoscope Gemini (${model}) tokens: prompt=${usage.promptTokenCount ?? 0}, output=${usage.candidatesTokenCount ?? 0}, thinking=${usage.thoughtsTokenCount ?? 0}, total=${usage.totalTokenCount ?? 0}`,
+              );
+            }
             const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
             if (rawText) {
               const jsonMatch = rawText.match(/\{[\s\S]*\}/);

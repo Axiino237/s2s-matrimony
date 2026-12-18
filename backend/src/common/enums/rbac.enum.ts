@@ -69,6 +69,7 @@ export enum Permission {
   GENERAL_SETTINGS_WRITE = 'general_settings:write',
   LEGACY_LOGS_VIEW       = 'legacy_logs:view',
   GLOBAL_SETTINGS        = 'global:settings',
+  ELITE_PROFILE_VISIBILITY = 'elite:visibility',
 
   // Member Portal
   MEMBER_DASHBOARD = 'member:dashboard',
@@ -104,6 +105,7 @@ export const ROLE_PERMISSIONS: Record<string, Permission[]> = {
     Permission.SETTINGS_READ, Permission.SETTINGS_MANAGE, Permission.NOTIFICATIONS_SEND,
     Permission.GENERAL_SETTINGS_READ, Permission.GENERAL_SETTINGS_WRITE,
     Permission.LEGACY_LOGS_VIEW,
+    Permission.ELITE_PROFILE_VISIBILITY,
   ],
   [Role.MEMBER]: [
     Permission.MEMBER_DASHBOARD,

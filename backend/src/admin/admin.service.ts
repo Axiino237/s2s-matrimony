@@ -207,10 +207,22 @@ export class AdminService {
       });
     }
 
+    const requesterId = currentUser?.sub || currentUser?.id;
+    const isSuperAdmin = Array.isArray(currentUser?.roles) && currentUser.roles.includes('SUPER_ADMIN');
+    const canSeeElite = isSuperAdmin || (await this.eliteQualService.hasEliteVisibilityPermission(requesterId));
+    if (!canSeeElite) {
+      andConditions.push({
+        OR: [
+          { profile: null },
+          { profile: this.eliteQualService.nonEliteWhereCondition() },
+        ],
+      });
+    }
+
     const whereClause: any = andConditions.length > 0 ? { AND: andConditions } : {};
 
     try {
-      const [users, total] = await Promise.all([
+      const [users, total, activeCount, suspendedCount, adminCount] = await Promise.all([
         this.prisma.user.findMany({
           where: whereClause,
           skip,
@@ -249,7 +261,18 @@ export class AdminService {
           orderBy: { createdAt: 'desc' },
         }),
         this.prisma.user.count({ where: whereClause }),
+        this.prisma.user.count({ where: { AND: [whereClause, { isActive: true }] } }),
+        this.prisma.user.count({ where: { AND: [whereClause, { isActive: false }] } }),
+        this.prisma.user.count({
+          where: {
+            AND: [
+              whereClause,
+              { userRoles: { some: { role: { name: { in: ['ADMIN', 'SUPER_ADMIN'] } } } } },
+            ],
+          },
+        }),
       ]);
+      const memberCount = Math.max(0, total - adminCount);
 
       if (users) {
         const threshold = await this.eliteQualService.getEliteThreshold();
@@ -287,7 +310,13 @@ export class AdminService {
           };
         });
 
-        return { users: enrichedUsers, total, page: p, totalPages: Math.max(1, Math.ceil(total / l)) };
+        return {
+          users: enrichedUsers,
+          total,
+          page: p,
+          totalPages: Math.max(1, Math.ceil(total / l)),
+          stats: { activeCount, suspendedCount, memberCount, adminCount },
+        };
       }
     } catch (err) {
       console.error('getUsers error:', err);
@@ -297,11 +326,17 @@ export class AdminService {
   }
 
 
-  async getPendingProfiles(search?: string, page = 1, limit = 10, status?: string) {
+  async getPendingProfiles(search?: string, page = 1, limit = 10, status?: string, currentUser?: any) {
     const p = Math.max(1, +(page || 1));
     const l = Math.max(1, +(limit || 10));
     const skip = (p - 1) * l;
     const andConditions: any[] = [];
+    const requesterId = currentUser?.sub || currentUser?.id;
+    const isSuperAdmin = Array.isArray(currentUser?.roles) && currentUser.roles.includes('SUPER_ADMIN');
+    const canSeeElite = isSuperAdmin || (await this.eliteQualService.hasEliteVisibilityPermission(requesterId));
+    if (!canSeeElite) {
+      andConditions.push(this.eliteQualService.nonEliteWhereCondition());
+    }
     if (status && status !== 'All') {
       if (status === 'PENDING') {
         andConditions.push({ verificationStatus: { in: ['PENDING', 'UNVERIFIED'] } });

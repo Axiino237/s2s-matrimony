@@ -511,9 +511,10 @@ export class ProfilesService {
       // Backend Visibility Enforcement
       const threshold = await this.eliteQualService.getEliteThreshold();
       const viewerStatus = await this.eliteQualService.getViewerStatus(requesterUserId, threshold);
+      const hasElitePerm = await this.eliteQualService.hasEliteVisibilityPermission(requesterUserId);
       const targetEval = this.eliteQualService.evaluateProfile(profile, threshold);
 
-      if (!this.eliteQualService.isProfileVisibleToViewer(viewerStatus, targetEval.eliteStatus)) {
+      if (!hasElitePerm && !this.eliteQualService.isProfileVisibleToViewer(viewerStatus, targetEval.eliteStatus)) {
         throw new NotFoundException('Profile is not available');
       }
 
@@ -995,7 +996,7 @@ export class ProfilesService {
               horoscopeFile: data.horoscopeFile !== undefined ? data.horoscopeFile : undefined,
               horoscopeData: horoscopeJson,
             },
-          }).catch(() => null);
+          });
 
           // Invalidate and recalculate horoscope matches in background if horoscope changed
           if (data.star || data.rasi || data.lagnam || data.dosham || data.starPadam) {
@@ -2050,9 +2051,11 @@ export class ProfilesService {
 
     const threshold = await this.eliteQualService.getEliteThreshold();
     const viewerStatus = await this.eliteQualService.getViewerStatus(userId, threshold);
+    const hasElitePerm = await this.eliteQualService.hasEliteVisibilityPermission(userId);
 
     return profiles
       .filter((p) => {
+        if (hasElitePerm) return true;
         const tEval = this.eliteQualService.evaluateProfile(p, threshold);
         return this.eliteQualService.isProfileVisibleToViewer(viewerStatus, tEval.eliteStatus);
       })

@@ -68,28 +68,17 @@ export class SearchService {
 
     const threshold = await this.eliteQualService.getEliteThreshold();
     const viewerStatus = await this.eliteQualService.getViewerStatus(excludeUserId, threshold);
-    const viewerCategory = viewerStatus === 'GENERAL' ? 'GENERAL' : 'ELITE';
+    const hasElitePerm = await this.eliteQualService.hasEliteVisibilityPermission(excludeUserId);
+    const viewerCategory = viewerStatus === 'GENERAL' && !hasElitePerm ? 'GENERAL' : 'ELITE';
 
     // Backend Visibility Enforcement at Query Level:
-    // 1. General viewer -> General targets only (no active Elite plan)
+    // 1. General viewer without elite:visibility UAM permission -> General targets only
     // 2. Elite not qualified -> Elite targets (with active Elite plan)
     // 3. Elite qualified -> Elite targets with netWorth >= threshold
-    if (viewerStatus === 'GENERAL') {
+    if (viewerStatus === 'GENERAL' && !hasElitePerm) {
       where.AND = [
         ...(where.AND || []),
-        {
-          OR: [
-            { membership: null },
-            {
-              membership: {
-                plan: {
-                  category: { not: 'ELITE' },
-                  id: { notIn: ['elite-plan-silver', 'elite-plan-gold', 'elite-plan-platinum'] },
-                },
-              },
-            },
-          ],
-        },
+        this.eliteQualService.nonEliteWhereCondition(),
       ];
     } else if (viewerStatus === 'ELITE_NOT_QUALIFIED') {
       where.AND = [

@@ -95,33 +95,19 @@ export class PaymentsController {
     return this.paymentsService.activateFreePlan(userId, body?.planId);
   }
 
-  @Public()
   @Post('create-order')
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Create Razorpay payment order for plan or custom amount' })
   async createOrder(@Req() req: any, @Body() body: any) {
-    let userId = req.user?.sub || req.user?.id;
-    if (!userId && req.headers?.authorization?.startsWith('Bearer ')) {
-      try {
-        const token = req.headers.authorization.split(' ')[1];
-        const payload = JSON.parse(Buffer.from(token.split('.')[1], 'base64').toString());
-        userId = payload?.sub || payload?.id;
-      } catch {}
-    }
+    const userId = req.user?.sub || req.user?.id;
     return this.paymentsService.createRazorpayOrder(userId, body);
   }
 
-  @Public()
   @Post(['verify', 'verify-payment'])
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Verify Razorpay payment signature and activate membership' })
   async verifyPayment(@Req() req: any, @Body() body: any) {
-    let userId = req.user?.sub || req.user?.id;
-    if (!userId && req.headers?.authorization?.startsWith('Bearer ')) {
-      try {
-        const token = req.headers.authorization.split(' ')[1];
-        const payload = JSON.parse(Buffer.from(token.split('.')[1], 'base64').toString());
-        userId = payload?.sub || payload?.id;
-      } catch {}
-    }
+    const userId = req.user?.sub || req.user?.id;
     return this.paymentsService.verifyPayment(userId, body);
   }
 

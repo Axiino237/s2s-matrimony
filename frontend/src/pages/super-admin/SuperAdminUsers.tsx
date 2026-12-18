@@ -61,6 +61,7 @@ const SuperAdminUsers = () => {
   const [page, setPage] = useState(1);
   const [users, setUsers] = useState<UserRecord[]>([]);
   const [totalUsers, setTotalUsers] = useState(0);
+  const [userStats, setUserStats] = useState<{ activeCount: number; suspendedCount: number; memberCount: number; adminCount: number } | null>(null);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
@@ -73,6 +74,7 @@ const SuperAdminUsers = () => {
       const data = res.users || res.items || (Array.isArray(res) ? res : []);
       setUsers(Array.isArray(data) ? data : []);
       setTotalUsers(res.total ?? (Array.isArray(data) ? data.length : 0));
+      setUserStats(res.stats ?? null);
       setTotalPages(res.totalPages ?? Math.max(1, Math.ceil((res.total ?? 0) / PAGE_SIZE)));
     } catch {
       toast.error('Failed to load users');
@@ -142,11 +144,11 @@ const SuperAdminUsers = () => {
     }
   };
 
-  // Summary stats
-  const activeCount  = users.filter((u) => u.isActive).length;
-  const bannedCount  = users.filter((u) => !u.isActive).length;
-  const memberCount  = users.filter((u) => getUserRole(u) === 'MEMBER').length;
-  const adminCount   = users.filter((u) => ['ADMIN', 'SUPER_ADMIN'].includes(getUserRole(u))).length;
+  // Summary stats (prefer server-side totals across all pages, fallback to current page)
+  const activeCount  = userStats?.activeCount ?? users.filter((u) => u.isActive).length;
+  const bannedCount  = userStats?.suspendedCount ?? users.filter((u) => !u.isActive).length;
+  const memberCount  = userStats?.memberCount ?? users.filter((u) => getUserRole(u) === 'MEMBER').length;
+  const adminCount   = userStats?.adminCount ?? users.filter((u) => ['ADMIN', 'SUPER_ADMIN'].includes(getUserRole(u))).length;
 
   const statCards = [
     { label: 'Total Users',   value: totalUsers,   icon: Users,    color: 'from-primary to-primary-dark', bg: 'bg-primary-50', text: 'text-primary-dark' },

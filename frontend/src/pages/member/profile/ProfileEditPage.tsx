@@ -11,7 +11,7 @@ import { profilesApi } from '../../../services/profiles.service';
 import { useAuthStore } from '../../../store/auth.store';
 import { AiBiodataModal } from '../../../components/profile/AiBiodataModal';
 import { communitiesApi, CommunityData } from '../../../services/communities.service';
-import { DOSHAMS } from '../../../constants/index';
+import { DOSHAMS, BILINGUAL_DOSHAMS, normalizeDosham } from '../../../constants/index';
 import { useSettingsStore } from '../../../store/settings.store';
 import {
   getEffectiveUploadLimits,
@@ -245,7 +245,8 @@ const ProfileEditPage = () => {
     }).catch(() => {});
   }, []);
 
-  const { user } = useAuthStore();
+  const { user, isElite } = useAuthStore();
+  const isEliteMember = isElite();
   const navigate = useNavigate();
   const isAlreadyComplete = ((user as any)?.profileCompletionPercent ?? 0) >= 100;
   const isOnboarding = (navState?.isOnboarding || false) && !isAlreadyComplete;
@@ -374,7 +375,7 @@ const ProfileEditPage = () => {
             lagnam: data.horoscope?.lagnam || (data as any).lagnam || prev.lagnam || '',
             gothram: data.horoscope?.gothram || (data as any).gothram || data.gothram || prev.gothram || '',
             kuladeivam: data.horoscope?.kuladeivam || (data as any).kuladeivam || prev.kuladeivam || '',
-            dosham: data.horoscope?.dosham || (data as any).dosham || prev.dosham || '',
+            dosham: normalizeDosham(data.horoscope?.dosham || (data as any).dosham) || prev.dosham || '',
             dasaBalance: data.horoscope?.dasaBalance || prev.dasaBalance || '',
             timeOfBirth: data.horoscope?.birthTime || (data as any).birthTime || prev.timeOfBirth || '',
             placeOfBirth: data.horoscope?.birthPlace || (data as any).birthPlace || prev.placeOfBirth || '',
@@ -1424,76 +1425,30 @@ const ProfileEditPage = () => {
                 <label className="input-label">Property Details (சொத்து விவரங்கள்)</label>
                 <input placeholder="e.g. 2 PLOTS, CHENNAI / Individual House" className="input border-slate-200 text-text-primary w-full" value={formData.propertyDetails} onChange={(e) => handleChange('propertyDetails', e.target.value)} />
               </div>
-              <div>
-                <label className="input-label">Asset Value (சொத்து மதிப்பு) (₹)</label>
-                <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">₹</span>
-                  <input
-                    type="number"
-                    min="0"
-                    placeholder="e.g. 5000000"
-                    className="input pl-8 border-slate-200 text-text-primary w-full"
-                    value={formData.assetValue}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      handleChange('assetValue', val);
-                      const av = Number(val) || 0;
-                      const bb = Number(formData.bankBalance) || 0;
-                      if (val === '' && (formData.bankBalance === '' || !formData.bankBalance)) {
-                        handleChange('netWorth', '');
-                      } else {
-                        handleChange('netWorth', String(av + bb));
-                      }
-                    }}
-                  />
+              {isEliteMember && (
+                <div className="sm:col-span-2">
+                  <label className="input-label flex items-center justify-between">
+                    <span>Net Worth (நிகர மதிப்பு) (₹)</span>
+                    <span className="text-xs text-slate-400 font-normal">Private • Visible only to you & staff</span>
+                  </label>
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">₹</span>
+                    <input
+                      type="number"
+                      min="0"
+                      placeholder="e.g. 5500000"
+                      className="input pl-8 border-slate-200 text-text-primary w-full font-medium"
+                      value={formData.netWorth}
+                      onChange={(e) => handleChange('netWorth', e.target.value)}
+                    />
+                  </div>
+                  {formData.netWorth && Number(formData.netWorth) > 0 && (
+                    <p className="text-xs text-primary-600 font-medium mt-1">
+                      ₹ {Number(formData.netWorth).toLocaleString('en-IN')}
+                    </p>
+                  )}
                 </div>
-              </div>
-              <div>
-                <label className="input-label">Bank Balance (வங்கி இருப்பு) (₹)</label>
-                <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">₹</span>
-                  <input
-                    type="number"
-                    min="0"
-                    placeholder="e.g. 500000"
-                    className="input pl-8 border-slate-200 text-text-primary w-full"
-                    value={formData.bankBalance}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      handleChange('bankBalance', val);
-                      const av = Number(formData.assetValue) || 0;
-                      const bb = Number(val) || 0;
-                      if (val === '' && (formData.assetValue === '' || !formData.assetValue)) {
-                        handleChange('netWorth', '');
-                      } else {
-                        handleChange('netWorth', String(av + bb));
-                      }
-                    }}
-                  />
-                </div>
-              </div>
-              <div className="sm:col-span-2">
-                <label className="input-label flex items-center justify-between">
-                  <span>Net Worth (நிகர மதிப்பு) (₹)</span>
-                  <span className="text-xs text-slate-400 font-normal">Private • Visible only to you & staff</span>
-                </label>
-                <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">₹</span>
-                  <input
-                    type="number"
-                    min="0"
-                    placeholder="e.g. 5500000"
-                    className="input pl-8 border-slate-200 text-text-primary w-full font-medium"
-                    value={formData.netWorth}
-                    onChange={(e) => handleChange('netWorth', e.target.value)}
-                  />
-                </div>
-                {formData.netWorth && Number(formData.netWorth) > 0 && (
-                  <p className="text-xs text-primary-600 font-medium mt-1">
-                    ₹ {Number(formData.netWorth).toLocaleString('en-IN')}
-                  </p>
-                )}
-              </div>
+              )}
             </div>
           </div>
         )}
@@ -1724,18 +1679,8 @@ const ProfileEditPage = () => {
               <div><label className="input-label">Kuladeivam (குலதெய்வம்)</label><input className="input border-slate-200 text-text-primary w-full" value={formData.kuladeivam} onChange={(e) => handleChange('kuladeivam', e.target.value)} placeholder="e.g. Angalamman, Perumal" /></div>
               <div><label className="input-label">Time of Birth (பிறந்த நேரம்)</label><input type="time" className="input border-slate-200 text-text-primary w-full" value={formData.timeOfBirth} onChange={(e) => handleChange('timeOfBirth', e.target.value)} /></div>
               <div>
-                <label className="input-label flex items-center justify-between">
+                <label className="input-label">
                   <span>Dosham (தோஷம்)</span>
-                  {formData.dosham && formData.dosham !== 'No Dosham' && (
-                    <span className="text-[10px] text-amber-700 font-semibold bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
-                      Dosham Specified
-                    </span>
-                  )}
-                  {formData.dosham === 'No Dosham' && (
-                    <span className="text-[10px] text-emerald-600 font-semibold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                      ✓ No Dosham
-                    </span>
-                  )}
                 </label>
                 <select
                   className="input border-slate-200 text-text-primary w-full font-medium"
@@ -1743,9 +1688,9 @@ const ProfileEditPage = () => {
                   onChange={(e) => handleChange('dosham', e.target.value)}
                 >
                   <option value="">-- Select Dosham / தோஷம் தேர்ந்தெடுக்கவும் --</option>
-                  {DOSHAMS.map((d) => (
-                    <option key={d} value={d}>
-                      {d}
+                  {BILINGUAL_DOSHAMS.map((d) => (
+                    <option key={d.value} value={d.value}>
+                      {d.label}
                     </option>
                   ))}
                   {formData.dosham && !DOSHAMS.includes(formData.dosham) && (

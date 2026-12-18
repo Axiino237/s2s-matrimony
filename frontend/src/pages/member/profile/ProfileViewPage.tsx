@@ -1308,12 +1308,6 @@ const ProfileViewPage = () => {
                 <p className="text-text-muted text-[10px] uppercase font-bold">Rasi</p>
                 <p className="text-gold font-bold text-sm mt-0.5">{profile.rasi}</p>
               </div>
-              <div className="p-3 bg-slate-50 rounded-xl col-span-2">
-                <p className="text-text-muted text-[10px] uppercase font-bold">Dosham Status</p>
-                <p className={`font-bold text-xs mt-0.5 ${profile.hasDosham ? 'text-amber-700' : 'text-emerald-700'}`}>
-                  {profile.hasDosham ? `⚠️ ${profile.dosham}` : '✓ No Dosham'}
-                </p>
-              </div>
             </div>
           </div>
 

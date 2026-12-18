@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { devStore } from './dev-store';
+import { Permission, ROLE_PERMISSIONS } from './enums/rbac.enum';
 
 export type MembershipCategory = 'GENERAL' | 'ELITE';
 export type EliteQualificationStatus = 'GENERAL' | 'ELITE_QUALIFIED' | 'ELITE_NOT_QUALIFIED';
@@ -239,5 +240,62 @@ export class EliteQualificationService {
       return targetStatus === 'ELITE_QUALIFIED';
     }
     return false;
+  }
+
+  /** Prisma profile filter that excludes profiles with an active Elite plan. */
+  nonEliteWhereCondition() {
+    return {
+      OR: [
+        { membership: null },
+        {
+          membership: {
+            plan: {
+              category: { not: 'ELITE' },
+              id: { notIn: ['elite-plan-silver', 'elite-plan-gold', 'elite-plan-platinum'] },
+            },
+          },
+        },
+      ],
+    };
+  }
+
+  /**
+   * Checks whether the user's role has the `elite:visibility` UAM permission.
+   * SUPER_ADMIN always has access. Falls back to ROLE_PERMISSIONS if DB role_permissions is empty.
+   */
+  async hasEliteVisibilityPermission(userId?: string): Promise<boolean> {
+    if (!userId) return false;
+    try {
+      const userRoles = await this.prisma.userRole.findMany({
+        where: { userId },
+        include: {
+          role: {
+            include: {
+              rolePermissions: {
+                include: { permission: true },
+              },
+            },
+          },
+        },
+      });
+
+      if (userRoles.some((ur) => ur.role?.name === 'SUPER_ADMIN')) {
+        return true;
+      }
+
+      const rolePermCounts = userRoles.reduce((sum, ur) => sum + (ur.role?.rolePermissions?.length || 0), 0);
+      if (rolePermCounts > 0) {
+        return userRoles.some((ur) =>
+          ur.role?.rolePermissions?.some((rp) => rp.permission?.name === Permission.ELITE_PROFILE_VISIBILITY),
+        );
+      }
+
+      return userRoles.some((ur) => {
+        const roleName = ur.role?.name;
+        return roleName ? (ROLE_PERMISSIONS[roleName] || []).includes(Permission.ELITE_PROFILE_VISIBILITY) : false;
+      });
+    } catch {
+      return false;
+    }
   }
 }

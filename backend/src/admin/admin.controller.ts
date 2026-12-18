@@ -77,12 +77,13 @@ export class AdminController {
   @RequirePermissions(Permission.PROFILES_READ)
   @ApiOperation({ summary: 'Get pending verification profiles' })
   async getPendingProfiles(
+    @Req() req: any,
     @Query('search') search?: string,
     @Query('page') page?: number,
     @Query('limit') limit?: number,
     @Query('status') status?: string,
   ) {
-    return this.adminService.getPendingProfiles(search, page, limit, status);
+    return this.adminService.getPendingProfiles(search, page, limit, status, req.user);
   }
 
   @Post('profiles/direct-create')

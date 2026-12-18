@@ -1048,6 +1048,12 @@ export class AuthService {
     const firstName = profile?.firstName || (devUser as any)?.firstName || currentUser?.firstName || '';
     const lastName = profile?.lastName || (devUser as any)?.lastName || currentUser?.lastName || '';
     const displayName = profile?.displayName || (devUser as any)?.displayName || (firstName ? `${firstName} ${lastName}`.trim() : 'Member');
+    const gender = profile?.gender || (devUser as any)?.gender || currentUser?.gender || 'MALE';
+    const dateOfBirth = profile?.dateOfBirth
+      ? profile.dateOfBirth.toISOString().split('T')[0]
+      : (devUser as any)?.dateOfBirth
+        ? new Date((devUser as any).dateOfBirth).toISOString().split('T')[0]
+        : currentUser?.dateOfBirth || '';
     const profileCompletionPercent = profile?.profileCompletionPercent ?? (devUser as any)?.profileCompletionPercent ?? (firstName ? 100 : 85);
 
     const email = currentUser?.email || '';
@@ -1153,6 +1159,8 @@ export class AuthService {
       firstName,
       lastName,
       displayName,
+      gender,
+      dateOfBirth,
       profileCompletionPercent,
       membershipTier: entitlements.tier,
       membershipStatus: entitlements.tier,

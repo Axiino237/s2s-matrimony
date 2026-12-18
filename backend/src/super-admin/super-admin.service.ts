@@ -122,6 +122,7 @@ export class SuperAdminService {
         { slug: 'member_upgrade', name: 'Member Portal Upgrade Plan', path: '/premium', icon: 'Crown', sortOrder: 28 },
         { slug: 'member_payments', name: 'Member Portal Payment Receipts', path: '/payment-history', icon: 'CreditCard', sortOrder: 29 },
         { slug: 'member_viewers', name: 'Member Portal Profile Viewers', path: '/profile-viewers', icon: 'Users', sortOrder: 30 },
+        { slug: 'elite_visibility', name: 'Elite Profile Visibility', path: '/super-admin/admins', icon: 'Crown', sortOrder: 31 },
       ];
 
       await this.prisma.module.deleteMany({ where: { slug: 'member_contacts' } }).catch(() => null);
@@ -620,7 +621,7 @@ export class SuperAdminService {
         'reports:view', 'reports:handle', 'reports:delete', 'admins:manage', 'analytics:view',
         'audit:view', 'settings:read', 'settings:manage', 'notifications:send',
         'member:dashboard', 'member:profile', 'member:search', 'member:interests', 'member:messages',
-        'member:upgrade', 'member:payments', 'member:contacts',
+        'member:upgrade', 'member:payments', 'member:contacts', 'elite:visibility',
       ],
       ADMIN: [
         'dashboard:view', 'users:read', 'users:write', 'users:verify', 'users:ban',
@@ -629,6 +630,7 @@ export class SuperAdminService {
         'blogs:read', 'blogs:write', 'blogs:publish',
         'stories:read', 'stories:approve', 'reports:view', 'reports:handle',
         'analytics:view', 'audit:view', 'settings:read', 'settings:manage', 'notifications:send',
+        'elite:visibility',
       ],
       MEMBER: [
         'member:dashboard',
