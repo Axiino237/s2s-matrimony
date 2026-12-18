@@ -275,7 +275,7 @@ const ProfileViewersPage = () => {
       {!isLoading && groupedViewers.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
           {groupedViewers.map((viewer) => {
-            const fallback = viewer.gender === 'FEMALE' ? '/images/bride.png' : '/images/groom.png';
+            const fallback = viewer.gender === 'FEMALE' ? '/images/bride.webp' : '/images/groom.webp';
 
             return (
               <div
@@ -403,7 +403,7 @@ const ProfileViewersPage = () => {
                       className="w-full h-full object-cover"
                       onError={(e) => {
                         (e.target as HTMLImageElement).src =
-                          selectedViewer.gender === 'FEMALE' ? '/images/bride.png' : '/images/groom.png';
+                          selectedViewer.gender === 'FEMALE' ? '/images/bride.webp' : '/images/groom.webp';
                       }}
                     />
                   ) : (

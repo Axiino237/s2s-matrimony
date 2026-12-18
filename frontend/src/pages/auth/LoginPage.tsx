@@ -176,7 +176,7 @@ const LoginPage = () => {
       {/* High Resolution Marriage Background Image — Bright & Clearly Visible */}
       <div 
         className="absolute inset-0 bg-cover bg-center opacity-85 scale-100 transition-transform duration-1000"
-        style={{ backgroundImage: "url('/images/south_indian_marriage_bg.png')" }}
+        style={{ backgroundImage: "url('/images/south_indian_marriage_bg.webp')" }}
       />
       {/* Subtle Warm Gradient Overlay for Brightness */}
       <div className="absolute inset-0 bg-gradient-to-r from-slate-950/70 via-slate-950/40 to-slate-950/60" />
@@ -234,7 +234,7 @@ const LoginPage = () => {
 
               {/* Live Couple Testimonial Card */}
               <div className="p-3 sm:p-4 rounded-2xl bg-black/25 border border-amber-400/40 backdrop-blur-sm flex items-center gap-3 sm:gap-4 shadow-lg min-w-0 w-full overflow-hidden">
-                <img src="/images/couple_happy.png" alt="Happy Couple" className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl object-cover border-2 border-amber-400 shadow-md flex-shrink-0" />
+                <img src="/images/couple_happy.webp" alt="Happy Couple" className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl object-cover border-2 border-amber-400 shadow-md flex-shrink-0" />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1 text-amber-300 mb-0.5">
                     {[...Array(5)].map((_, i) => (

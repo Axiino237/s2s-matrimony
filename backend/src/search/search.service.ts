@@ -33,8 +33,8 @@ export class SearchService {
     page?: number | string;
     limit?: number | string;
   }) {
-    const page = query.page ? Math.max(1, Number(query.page)) : 1;
-    const limit = query.limit ? Math.max(1, Number(query.limit)) : 20;
+    const page = query.page ? Math.max(1, Number(query.page) || 1) : 1;
+    const limit = query.limit ? Math.min(20, Math.max(1, Number(query.limit) || 20)) : 20;
     const skip = (page - 1) * limit;
 
     const where: any = {

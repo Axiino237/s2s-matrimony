@@ -484,6 +484,8 @@ export interface SystemSettingsState {
   fetchSettings: () => Promise<void>;
 }
 
+let staticPagesFetched = false;
+
 export const useSettingsStore = create<SystemSettingsState>()(
   persist(
     (set) => ({
@@ -589,8 +591,10 @@ export const useSettingsStore = create<SystemSettingsState>()(
           // Keep current settings
         }
 
-        try {
-          const pagesRes = await api.get('/static-pages/public').catch(() => api.get('/admin/static-pages'));
+        if (!staticPagesFetched) {
+          staticPagesFetched = true;
+          try {
+            const pagesRes = await api.get('/static-pages/public').catch(() => api.get('/admin/static-pages'));
           const pagesData = pagesRes.data?.data || pagesRes.data;
           if (pagesData && typeof pagesData === 'object') {
             if (pagesData.contact) {
@@ -630,8 +634,9 @@ export const useSettingsStore = create<SystemSettingsState>()(
               }));
             }
           }
-        } catch {
-          // Keep current contact info
+          } catch {
+            // Keep current contact info
+          }
         }
       },
     }),

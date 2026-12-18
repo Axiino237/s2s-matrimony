@@ -30,7 +30,7 @@ export const SuccessStoriesPage = () => {
       names: 'Karthik & Shalini',
       location: 'Chennai • Married Jan 2026',
       community: 'Nadar Matrimony',
-      image: '/images/couple_happy.png',
+      image: '/images/couple_happy.webp',
       quote: 'We registered on S2S Matrimony and connected within 2 weeks. The horoscope matching tool gave our families 100% confidence. Married in Chennai with blessings!',
       stars: 5,
     },
@@ -38,7 +38,7 @@ export const SuccessStoriesPage = () => {
       names: 'Dr. Ashwin & Divya',
       location: 'Coimbatore • Married Nov 2025',
       community: 'Mudaliar Matrimony',
-      image: '/images/couple.png',
+      image: '/images/couple.webp',
       quote: 'Finding an educated doctor partner who valued tradition was seamless with S2S filter tools. We are forever grateful to the S2S team!',
       stars: 5,
     },
@@ -46,7 +46,7 @@ export const SuccessStoriesPage = () => {
       names: 'Venkatesh & Meenakshi',
       location: 'Madurai • Married Feb 2026',
       community: 'Iyer & Iyengar Matrimony',
-      image: '/images/ceremony.png',
+      image: '/images/ceremony.webp',
       quote: 'The privacy controls allowed us to share contact details securely. Today we are happily married with full family support!',
       stars: 5,
     },
@@ -54,7 +54,7 @@ export const SuccessStoriesPage = () => {
       names: 'Siddharth & Priya',
       location: 'Karaikudi • Married Dec 2025',
       community: 'Chettiar Matrimony',
-      image: '/images/couple_traditional.png',
+      image: '/images/couple_traditional.webp',
       quote: 'The verified profile badges gave my parents total peace of mind. Highly recommend S2S Matrimony to everyone looking for a soulmate!',
       stars: 5,
     },
@@ -64,7 +64,7 @@ export const SuccessStoriesPage = () => {
     names: `${s.groomName} & ${s.brideName}`,
     location: s.marriageDate ? new Date(s.marriageDate).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' }) : 'Verified Union',
     community: 'S2S Matrimony Partner',
-    image: s.photo || '/images/couple_happy.png',
+    image: s.photo || '/images/couple_happy.webp',
     quote: s.story,
     stars: 5,
   })) : defaultStories;
@@ -422,7 +422,7 @@ export const BlogListPage = () => {
       readTime: '5 min read',
       date: 'July 15, 2026',
       author: 'Dr. Swaminathan',
-      image: '/images/couple_happy.png',
+      image: '/images/couple_happy.webp',
       excerpt: 'Learn how to present your education, family background, and partner preferences authentically to attract compatible matches.',
     },
     {
@@ -432,7 +432,7 @@ export const BlogListPage = () => {
       readTime: '6 min read',
       date: 'July 10, 2026',
       author: 'Rethinam Pillai',
-      image: '/images/couple.png',
+      image: '/images/couple.webp',
       excerpt: 'Discover practical advice on setting realistic criteria, communicating effectively, and involving family members smoothly.',
     },
     {
@@ -442,7 +442,7 @@ export const BlogListPage = () => {
       readTime: '8 min read',
       date: 'July 05, 2026',
       author: 'Astrologer Sundaram',
-      image: '/images/ceremony.png',
+      image: '/images/ceremony.webp',
       excerpt: 'Understanding the 10 Poruthams, Chevvai Dosham, and how online horoscope tools calculate exact Gothram compatibility.',
     },
     {
@@ -452,7 +452,7 @@ export const BlogListPage = () => {
       readTime: '4 min read',
       date: 'June 28, 2026',
       author: 'Priya Ramanathan',
-      image: '/images/couple_happy.png',
+      image: '/images/couple_happy.webp',
       excerpt: 'Why clear, natural lighting and traditional attire photos increase express interest response rates by 300%.',
     },
     {
@@ -462,7 +462,7 @@ export const BlogListPage = () => {
       readTime: '7 min read',
       date: 'June 20, 2026',
       author: 'Kavitha Mudaliar',
-      image: '/images/couple.png',
+      image: '/images/couple.webp',
       excerpt: 'First conversation guide: icebreaker questions, discussing career goals, location flexibility, and mutual respect.',
     },
     {
@@ -472,7 +472,7 @@ export const BlogListPage = () => {
       readTime: '9 min read',
       date: 'June 12, 2026',
       author: 'Venkatesh Iyer',
-      image: '/images/ceremony.png',
+      image: '/images/ceremony.webp',
       excerpt: 'Smart tips for booking marriage halls, catering menus, photography teams, and jewelry shopping without overspending.',
     },
   ];
@@ -486,7 +486,7 @@ export const BlogListPage = () => {
       readTime: '5 min read',
       date: b.createdAt ? new Date(b.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Recently Published',
       author: 'S2S Editorial Team',
-      image: b.coverImage || '/images/ceremony.png',
+      image: b.coverImage || '/images/ceremony.webp',
       excerpt: b.excerpt || (b.content ? b.content.slice(0, 140) + '...' : b.title),
     })) : defaultPosts.map((p) => ({ ...p, slug: p.id }));
   }, [dbBlogs]);
@@ -725,7 +725,7 @@ export const BlogDetailPage = () => {
     '@type': 'Article',
     headline: blog.title,
     description: blog.excerpt || blog.title,
-    image: blog.coverImage || 'https://s2smatrimony.com/images/ceremony.png',
+    image: blog.coverImage || 'https://s2smatrimony.com/images/ceremony.webp',
     datePublished: blog.publishedAt || blog.createdAt,
     author: {
       '@type': 'Organization',
@@ -749,7 +749,7 @@ export const BlogDetailPage = () => {
         description={blog.excerpt || `Read ${blog.title} on S2S Matrimony guides.`}
         canonical={`/blog/${blog.slug || blog.id}`}
         ogType="article"
-        ogImage={blog.coverImage || '/images/ceremony.png'}
+        ogImage={blog.coverImage || '/images/ceremony.webp'}
         jsonLd={articleSchema}
       />
       <div className="container mx-auto px-4 md:px-8 max-w-3xl">

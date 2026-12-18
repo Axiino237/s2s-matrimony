@@ -3,7 +3,14 @@ import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class CommunitiesService {
+  private readonly cache = new Map<string, { data: any; expiresAt: number }>();
+  private readonly cacheTtlMs = 5 * 60 * 1000;
+
   constructor(private readonly prisma: PrismaService) {}
+
+  private invalidateCache() {
+    this.cache.clear();
+  }
 
   private cleanSlug(text: string): string {
     return (
@@ -35,10 +42,24 @@ export class CommunitiesService {
     }
   }
 
-  async findAll(search?: string, includeInactive: boolean = false) {
+  async findAll(
+    search?: string,
+    includeInactive: boolean = false,
+    parentOnly: boolean = false,
+    limit?: number
+  ) {
+    const cacheKey = `${search || ''}|${includeInactive}|${parentOnly}|${limit || ''}`;
+    const cached = this.cache.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.data;
+    }
+
     const whereClause: any = {};
     if (!includeInactive) {
       whereClause.isActive = true;
+    }
+    if (parentOnly) {
+      whereClause.parentId = null;
     }
     if (search && search.trim()) {
       const q = search.trim();
@@ -49,22 +70,39 @@ export class CommunitiesService {
       ];
     }
     try {
-      const dbCommunities = await this.prisma.community.findMany({
-        where: whereClause,
-        include: {
-          children: {
-            where: includeInactive ? {} : { isActive: true },
+      const dbCommunities = parentOnly
+        ? await this.prisma.community.findMany({
+            where: whereClause,
+            select: {
+              id: true,
+              name: true,
+              slug: true,
+              description: true,
+              isActive: true,
+              memberCount: true,
+              parentId: true,
+            },
             orderBy: { name: 'asc' },
-          },
-          parent: true,
-        },
-        orderBy: { name: 'asc' },
-      });
+            ...(limit ? { take: limit } : {}),
+          })
+        : await this.prisma.community.findMany({
+            where: whereClause,
+            include: {
+              children: {
+                where: includeInactive ? {} : { isActive: true },
+                orderBy: { name: 'asc' },
+              },
+              parent: true,
+            },
+            orderBy: { name: 'asc' },
+            ...(limit ? { take: limit } : {}),
+          });
       if (dbCommunities && dbCommunities.length > 0) {
-        if (!includeInactive) {
-          return dbCommunities.filter((c) => c.isActive && (!c.parent || c.parent.isActive));
-        }
-        return dbCommunities;
+        const result = !includeInactive && !parentOnly
+          ? (dbCommunities as any[]).filter((c) => c.isActive && (!c.parent || c.parent.isActive))
+          : dbCommunities;
+        this.cache.set(cacheKey, { data: result, expiresAt: Date.now() + this.cacheTtlMs });
+        return result;
       }
     } catch {
       // Fallback data when DB is offline or empty
@@ -163,6 +201,7 @@ export class CommunitiesService {
       },
     }).catch(() => null);
 
+    this.invalidateCache();
     return created;
   }
 
@@ -237,6 +276,7 @@ export class CommunitiesService {
       },
     }).catch(() => null);
 
+    this.invalidateCache();
     return updated;
   }
 
@@ -264,6 +304,7 @@ export class CommunitiesService {
       },
     }).catch(() => null);
 
+    this.invalidateCache();
     return deleted;
   }
 }

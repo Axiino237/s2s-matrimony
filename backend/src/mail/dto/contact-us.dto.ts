@@ -31,4 +31,10 @@ export class ContactUsDto {
   @IsNotEmpty({ message: 'Message content is required' })
   @MaxLength(5000, { message: 'Message cannot exceed 5000 characters' })
   message: string;
+
+  @ApiPropertyOptional({ description: 'Honeypot field — must remain empty' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  website?: string;
 }

@@ -21,7 +21,7 @@ const AdminSuccessStories = () => {
   const [tab, setTab] = useState<'all' | 'pending' | 'approved'>('all');
   const [showModal, setShowModal] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [form, setForm] = useState({ groomName: '', brideName: '', story: '', photo: '/images/couple_happy.png', marriageDate: '' });
+  const [form, setForm] = useState({ groomName: '', brideName: '', story: '', photo: '/images/couple_happy.webp', marriageDate: '' });
 
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
@@ -45,7 +45,7 @@ const AdminSuccessStories = () => {
 
   const handleOpenCreate = () => {
     setEditingStory(null);
-    setForm({ groomName: '', brideName: '', story: '', photo: '/images/couple_happy.png', marriageDate: '' });
+    setForm({ groomName: '', brideName: '', story: '', photo: '/images/couple_happy.webp', marriageDate: '' });
     setShowModal(true);
   };
 
@@ -55,7 +55,7 @@ const AdminSuccessStories = () => {
       groomName: s.groomName,
       brideName: s.brideName,
       story: s.story,
-      photo: s.photo || '/images/couple_happy.png',
+      photo: s.photo || '/images/couple_happy.webp',
       marriageDate: s.marriageDate ? String(s.marriageDate).split('T')[0] : '',
     });
     setShowModal(true);
@@ -93,7 +93,7 @@ const AdminSuccessStories = () => {
       }
       setShowModal(false);
       setEditingStory(null);
-      setForm({ groomName: '', brideName: '', story: '', photo: '/images/couple_happy.png', marriageDate: '' });
+      setForm({ groomName: '', brideName: '', story: '', photo: '/images/couple_happy.webp', marriageDate: '' });
     } catch {
       toast.error(editingStory ? 'Failed to update story' : 'Failed to create story');
     } finally {
@@ -273,7 +273,7 @@ const AdminSuccessStories = () => {
                     type="text"
                     value={form.photo}
                     onChange={(e) => setForm({ ...form, photo: e.target.value })}
-                    placeholder="/images/couple_happy.png"
+                    placeholder="/images/couple_happy.webp"
                     className="input w-full"
                   />
                 </div>

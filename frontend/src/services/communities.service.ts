@@ -16,11 +16,17 @@ export interface CommunityData {
 
 
 export const communitiesApi = {
-  getCommunities: async (search?: string, includeInactive: boolean = false): Promise<CommunityData[]> => {
+  getCommunities: async (
+    search?: string,
+    includeInactive: boolean = false,
+    options?: { parentOnly?: boolean; limit?: number }
+  ): Promise<CommunityData[]> => {
     const res = await api.get('/communities', {
       params: {
         search: search || undefined,
         includeInactive: includeInactive ? 'true' : undefined,
+        parentOnly: options?.parentOnly ? 'true' : undefined,
+        limit: options?.limit || undefined,
       },
     });
     const data = Array.isArray(res.data) ? res.data : (res.data.data || []);

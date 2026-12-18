@@ -128,7 +128,7 @@ const getPhotoUrl = (p: any) => {
 };
 
 const getFallbackAvatar = (gender?: string) =>
-  gender === 'FEMALE' ? '/images/bride.png' : '/images/groom.png';
+  gender === 'FEMALE' ? '/images/bride.webp' : '/images/groom.webp';
 
 const getCategoryLabel = (p: ProfileRecord): 'Elite' | 'General' => {
   const cat = (p.membershipCategory || (p.isElite ? 'ELITE' : 'GENERAL')).toUpperCase();

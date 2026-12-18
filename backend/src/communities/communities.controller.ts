@@ -19,9 +19,17 @@ export class CommunitiesController {
   @ApiOperation({ summary: 'Get all communities' })
   async findAll(
     @Query('search') search?: string,
-    @Query('includeInactive') includeInactive?: string
+    @Query('includeInactive') includeInactive?: string,
+    @Query('parentOnly') parentOnly?: string,
+    @Query('limit') limit?: string
   ) {
-    return this.communitiesService.findAll(search, includeInactive === 'true');
+    const parsedLimit = limit ? parseInt(limit, 10) : undefined;
+    return this.communitiesService.findAll(
+      search,
+      includeInactive === 'true',
+      parentOnly === 'true',
+      Number.isFinite(parsedLimit) && parsedLimit! > 0 ? parsedLimit : undefined
+    );
   }
 
   @Public()

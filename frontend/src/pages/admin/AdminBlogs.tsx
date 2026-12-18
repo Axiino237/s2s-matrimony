@@ -22,7 +22,7 @@ const AdminBlogs = () => {
   const [search, setSearch] = useState('');
   const [showModal, setShowModal] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [form, setForm] = useState({ title: '', coverImage: '/images/ceremony.png', content: '', tags: 'wedding, matrimony' });
+  const [form, setForm] = useState({ title: '', coverImage: '/images/ceremony.webp', content: '', tags: 'wedding, matrimony' });
 
   const [page, setPage] = useState(1);
 
@@ -45,7 +45,7 @@ const AdminBlogs = () => {
 
   const handleOpenCreate = () => {
     setEditingBlog(null);
-    setForm({ title: '', coverImage: '/images/ceremony.png', content: '', tags: 'wedding, matrimony' });
+    setForm({ title: '', coverImage: '/images/ceremony.webp', content: '', tags: 'wedding, matrimony' });
     setShowModal(true);
   };
 
@@ -53,7 +53,7 @@ const AdminBlogs = () => {
     setEditingBlog(b);
     setForm({
       title: b.title,
-      coverImage: b.coverImage || '/images/ceremony.png',
+      coverImage: b.coverImage || '/images/ceremony.webp',
       content: (b as any).content || (b as any).excerpt || b.title,
       tags: b.tags ? b.tags.join(', ') : 'wedding, matrimony',
     });
@@ -87,7 +87,7 @@ const AdminBlogs = () => {
       }
       setShowModal(false);
       setEditingBlog(null);
-      setForm({ title: '', coverImage: '/images/ceremony.png', content: '', tags: 'wedding, matrimony' });
+      setForm({ title: '', coverImage: '/images/ceremony.webp', content: '', tags: 'wedding, matrimony' });
     } catch {
       toast.error(editingBlog ? 'Failed to update blog' : 'Failed to create blog');
     } finally {
@@ -229,7 +229,7 @@ const AdminBlogs = () => {
                   type="text"
                   value={form.coverImage}
                   onChange={(e) => setForm({ ...form, coverImage: e.target.value })}
-                  placeholder="/images/ceremony.png"
+                  placeholder="/images/ceremony.webp"
                   className="input w-full"
                 />
               </div>

@@ -51,7 +51,7 @@ const HeroSection = () => {
     <section className="relative min-h-[90vh] flex items-center overflow-hidden pt-28 pb-16">
       {/* Background Gradients & Glow Orbs & Blended Couple Image */}
       <div className="absolute inset-0 bg-gradient-hero" />
-      <div className="absolute inset-0 bg-cover bg-center opacity-[0.06] mix-blend-overlay" style={{ backgroundImage: "url('/images/couple.png')" }} />
+      <div className="absolute inset-0 bg-cover bg-center opacity-[0.06] mix-blend-overlay" style={{ backgroundImage: "url('/images/couple.webp')" }} />
       <div className="absolute inset-0 bg-mesh opacity-25" />
       <div className="absolute top-1/4 -left-32 w-96 h-96 bg-primary/20 rounded-full blur-3xl animate-pulse-slow" />
       <div className="absolute bottom-1/4 -right-32 w-96 h-96 bg-secondary/20 rounded-full blur-3xl animate-pulse-slow" style={{ animationDelay: '1.5s' }} />
@@ -169,7 +169,7 @@ const HeroSection = () => {
               <div className="card p-3 sm:p-4 border-primary/30 shadow-xl hover:border-primary/60 transition-all duration-300 transform -rotate-1 hover:rotate-0 bg-white min-w-0 cursor-pointer">
                 <div className="flex items-center gap-3 sm:gap-4 min-w-0">
                   <img
-                    src={brideProfile?.photos?.[0]?.url || '/images/bride.png'}
+                    src={brideProfile?.photos?.[0]?.url || '/images/bride.webp'}
                     alt={brideProfile?.displayName || 'Kavitha Ramasamy'}
                     className="w-12 h-12 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl object-cover flex-shrink-0 border border-primary/30 shadow-sm"
                   />
@@ -214,7 +214,7 @@ const HeroSection = () => {
               <div className="card p-3 sm:p-4 border-secondary/30 shadow-xl hover:border-secondary/60 transition-all duration-300 transform rotate-1 hover:rotate-0 bg-white min-w-0 cursor-pointer">
                 <div className="flex items-center gap-3 sm:gap-4 min-w-0">
                   <img
-                    src={groomProfile?.photos?.[0]?.url || '/images/groom.png'}
+                    src={groomProfile?.photos?.[0]?.url || '/images/groom.webp'}
                     alt={groomProfile?.displayName || 'Dr. Arjun Sundaram'}
                     className="w-12 h-12 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl object-cover flex-shrink-0 border border-secondary/30 shadow-sm"
                   />
@@ -324,8 +324,10 @@ const FeaturesSection = () => {
             <div className="absolute inset-0 bg-gradient-to-tr from-primary/10 to-transparent rounded-3xl blur-2xl" />
             <div className="relative border border-slate-200 p-2 bg-white rounded-3xl shadow-2xl transform rotate-1 hover:rotate-0 transition-transform duration-300">
               <img 
-                src="/images/hands.png" 
+                src="/images/hands.webp" 
                 alt="South Indian traditional wedding ceremony holding hands ritual" 
+                loading="lazy"
+                decoding="async"
                 className="w-full h-80 object-cover rounded-2xl"
               />
               <div className="absolute bottom-6 left-6 right-6 bg-white/95 backdrop-blur border border-slate-200 p-4 rounded-2xl shadow-lg">
@@ -354,10 +356,10 @@ const SuccessStoriesSection = () => {
   }, []);
 
   const defaultStories = [
-    { groomName: 'Karthik', brideName: 'Shalini', story: 'We registered on S2S Matrimony and connected within 2 weeks. Married in Chennai with family blessings!', photo: '/images/couple_happy.png' },
-    { groomName: 'Dr. Ashwin', brideName: 'Divya', story: 'Finding an educated doctor partner who valued tradition was seamless with S2S filter tools!', photo: '/images/couple.png' },
-    { groomName: 'Venkatesh', brideName: 'Meenakshi', story: 'The privacy controls allowed us to share contact details securely. Today we are happily married!', photo: '/images/ceremony.png' },
-    { groomName: 'Siddharth', brideName: 'Priya', story: 'The verified profile badges gave my parents total peace of mind. Highly recommend S2S Matrimony!', photo: '/images/couple_traditional.png' },
+    { groomName: 'Karthik', brideName: 'Shalini', story: 'We registered on S2S Matrimony and connected within 2 weeks. Married in Chennai with family blessings!', photo: '/images/couple_happy.webp' },
+    { groomName: 'Dr. Ashwin', brideName: 'Divya', story: 'Finding an educated doctor partner who valued tradition was seamless with S2S filter tools!', photo: '/images/couple.webp' },
+    { groomName: 'Venkatesh', brideName: 'Meenakshi', story: 'The privacy controls allowed us to share contact details securely. Today we are happily married!', photo: '/images/ceremony.webp' },
+    { groomName: 'Siddharth', brideName: 'Priya', story: 'The verified profile badges gave my parents total peace of mind. Highly recommend S2S Matrimony!', photo: '/images/couple_traditional.webp' },
   ];
 
   const storiesToRender = dbStories.length > 0 ? dbStories : defaultStories;
@@ -382,7 +384,7 @@ const SuccessStoriesSection = () => {
             const groom = s.groomName || s.coupleName?.split('&')[0]?.trim() || 'Karthik';
             const bride = s.brideName || s.coupleName?.split('&')[1]?.trim() || 'Deepa';
             const storyText = s.story || s.storyText || 'We found our match on S2S Matrimony!';
-            const photoUrl = s.photo || s.couplePhoto || '/images/couple_happy.png';
+            const photoUrl = s.photo || s.couplePhoto || '/images/couple_happy.webp';
             const mDate = s.marriageDate || s.weddingDate;
 
             return (
@@ -391,7 +393,7 @@ const SuccessStoriesSection = () => {
                 className="card bg-white p-6 border border-slate-200 hover:border-primary/40 rounded-3xl shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col sm:flex-row gap-6 items-center"
               >
                 <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl overflow-hidden flex-shrink-0 border-2 border-amber-200 shadow-md">
-                  <img src={photoUrl} alt={`${groom} & ${bride}`} className="w-full h-full object-cover" />
+                  <img src={photoUrl} alt={`${groom} & ${bride}`} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                 </div>
 
                 <div className="flex-1 space-y-3 text-center sm:text-left">
@@ -432,7 +434,7 @@ const CommunitiesSection = () => {
   const [dbCommunities, setDbCommunities] = useState<CommunityData[]>([]);
 
   useEffect(() => {
-    communitiesApi.getCommunities().then((comms) => {
+    communitiesApi.getCommunities(undefined, false, { parentOnly: true, limit: 12 }).then((comms) => {
       if (Array.isArray(comms) && comms.length > 0) {
         setDbCommunities(comms.filter((c) => !c.parentId && c.isActive !== false).slice(0, 12));
       }
@@ -840,7 +842,7 @@ const CTASection = () => (
     <div className="container mx-auto px-4 md:px-8">
       <div 
         className="relative overflow-hidden rounded-3xl p-12 text-center shadow-2xl border border-slate-700 bg-cover bg-center text-white" 
-        style={{ backgroundImage: "linear-gradient(rgba(15, 23, 42, 0.88), rgba(15, 23, 42, 0.88)), url('/images/ceremony.png')" }}
+        style={{ backgroundImage: "linear-gradient(rgba(15, 23, 42, 0.88), rgba(15, 23, 42, 0.88)), url('/images/ceremony.webp')" }}
       >
         <div className="relative z-10 space-y-6 max-w-2xl mx-auto text-white">
           <h2 className="font-display text-3xl md:text-4xl lg:text-5xl font-extrabold text-white leading-tight drop-shadow-xl" style={{ color: '#ffffff', textShadow: '0 2px 10px rgba(0,0,0,0.7)' }}>

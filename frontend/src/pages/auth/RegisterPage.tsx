@@ -128,7 +128,7 @@ const RegisterPage = () => {
       {/* Background Image with Rich Overlay */}
       <div 
         className="absolute inset-0 bg-cover bg-center opacity-70"
-        style={{ backgroundImage: "url('/images/south_indian_marriage_bg.png')" }}
+        style={{ backgroundImage: "url('/images/south_indian_marriage_bg.webp')" }}
       />
       <div className="absolute inset-0 bg-gradient-to-r from-slate-950/70 via-slate-950/40 to-slate-950/60" />
       <div className="absolute inset-0 bg-mesh opacity-15" />

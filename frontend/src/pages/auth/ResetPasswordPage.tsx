@@ -69,7 +69,7 @@ const ResetPasswordPage = () => {
       {/* Background */}
       <div
         className="absolute inset-0 bg-cover bg-center opacity-70"
-        style={{ backgroundImage: "url('/images/south_indian_marriage_bg.png')" }}
+        style={{ backgroundImage: "url('/images/south_indian_marriage_bg.webp')" }}
       />
       <div className="absolute inset-0 bg-gradient-to-br from-slate-950/80 via-purple-950/60 to-slate-950/80" />
       <div className="absolute top-1/3 -left-32 w-80 h-80 bg-primary/20 rounded-full blur-3xl animate-pulse-slow" />

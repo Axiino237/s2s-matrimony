@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'react-hot-toast';
@@ -6,89 +6,97 @@ import { useSettingsStore } from './store/settings.store';
 import { useAuthStore } from './store/auth.store';
 import MaintenancePage from './pages/public/MaintenancePage';
 
-// Layouts
+// Eagerly loaded shell & landing page for instant first paint
 import PublicLayout from './components/layout/PublicLayout';
-import MemberLayout from './components/layout/MemberLayout';
-import AdminLayout, { AdminLandingRedirect } from './components/layout/AdminLayout';
-import SuperAdminLayout from './components/layout/SuperAdminLayout';
-
-// Guards
+import LandingPage from './pages/public/LandingPage';
 import ProtectedRoute from './components/auth/ProtectedRoute';
 import ProfileCompletionGuard from './components/auth/ProfileCompletionGuard';
 import ScrollToTop from './components/common/ScrollToTop';
 
-// Public Pages
-import LandingPage from './pages/public/LandingPage';
-import CommunityPage from './pages/public/CommunityPage';
-import SuccessStoriesPage from './pages/public/SuccessStoriesPage';
-import MembershipPage from './pages/public/MembershipPage';
-import BlogListPage from './pages/public/BlogListPage';
-import BlogDetailPage from './pages/public/BlogDetailPage';
-import ContactPage from './pages/public/ContactPage';
-import AboutPage from './pages/public/AboutPage';
-import TermsPage from './pages/public/TermsPage';
-import PrivacyPage from './pages/public/PrivacyPage';
-import FaqPage from './pages/public/FaqPage';
-import SitemapPage from './pages/public/SitemapPage';
+// Lazy-loaded Layouts
+const MemberLayout = lazy(() => import('./components/layout/MemberLayout'));
+const AdminLayout = lazy(() => import('./components/layout/AdminLayout'));
+const AdminLandingRedirect = lazy(() =>
+  import('./components/layout/AdminLayout').then((m) => ({ default: m.AdminLandingRedirect }))
+);
+const SuperAdminLayout = lazy(() => import('./components/layout/SuperAdminLayout'));
 
-// Auth Pages
-import LoginPage from './pages/auth/LoginPage';
-import RegisterPage from './pages/auth/RegisterPage';
-import OtpVerifyPage from './pages/auth/OtpVerifyPage';
-import ForgotPasswordPage from './pages/auth/ForgotPasswordPage';
-import ResetPasswordPage from './pages/auth/ResetPasswordPage';
+// Lazy-loaded Public Pages
+const CommunityPage = lazy(() => import('./pages/public/CommunityPage'));
+const SuccessStoriesPage = lazy(() => import('./pages/public/SuccessStoriesPage'));
+const MembershipPage = lazy(() => import('./pages/public/MembershipPage'));
+const BlogListPage = lazy(() => import('./pages/public/BlogListPage'));
+const BlogDetailPage = lazy(() => import('./pages/public/BlogDetailPage'));
+const ContactPage = lazy(() => import('./pages/public/ContactPage'));
+const AboutPage = lazy(() => import('./pages/public/AboutPage'));
+const TermsPage = lazy(() => import('./pages/public/TermsPage'));
+const PrivacyPage = lazy(() => import('./pages/public/PrivacyPage'));
+const FaqPage = lazy(() => import('./pages/public/FaqPage'));
+const SitemapPage = lazy(() => import('./pages/public/SitemapPage'));
 
-// Member Pages
-import DashboardPage from './pages/member/dashboard/DashboardPage';
-import ProfileViewPage from './pages/member/profile/ProfileViewPage';
-import ProfileEditPage from './pages/member/profile/ProfileEditPage';
-import ProfileCompletePage from './pages/member/profile/ProfileCompletePage';
-import BiodataEntryPage from './pages/member/profile/BiodataEntryPage';
-import SearchPage from './pages/member/search/SearchPage';
-import MatchesPage from './pages/member/search/MatchesPage';
-import HoroscopeMatchingPage from './pages/member/search/HoroscopeMatchingPage';
-import MessagesPage from './pages/member/messages/MessagesPage';
-import ChatPage from './pages/member/messages/ChatPage';
-import InterestsPage from './pages/member/messages/InterestsPage';
-import PremiumPage from './pages/member/premium/PremiumPage';
-import PaymentSuccessPage from './pages/member/premium/PaymentSuccessPage';
-import ProfileViewersPage from './pages/member/profile/ProfileViewersPage';
-import PaymentHistoryPage from './pages/member/payments/PaymentHistoryPage';
+// Lazy-loaded Auth Pages
+const LoginPage = lazy(() => import('./pages/auth/LoginPage'));
+const RegisterPage = lazy(() => import('./pages/auth/RegisterPage'));
+const OtpVerifyPage = lazy(() => import('./pages/auth/OtpVerifyPage'));
+const ForgotPasswordPage = lazy(() => import('./pages/auth/ForgotPasswordPage'));
+const ResetPasswordPage = lazy(() => import('./pages/auth/ResetPasswordPage'));
 
-// Admin Pages
-import AdminDashboard from './pages/admin/AdminDashboard';
-import AdminUsers from './pages/admin/AdminUsers';
-import AdminProfiles from './pages/admin/AdminProfiles';
-import AdminCommunities from './pages/admin/AdminCommunities';
-import AdminPlans from './pages/admin/AdminPlans';
-import AdminPayments from './pages/admin/AdminPayments';
-import AdminBlogs from './pages/admin/AdminBlogs';
-import AdminSuccessStories from './pages/admin/AdminSuccessStories';
-import AdminReports from './pages/admin/AdminReports';
-import AdminLogs from './pages/admin/AdminLogs';
-import AdminSettings from './pages/admin/AdminSettings';
-import AdminAiBiodata from './pages/admin/AdminAiBiodata';
-import AdminFaq from './pages/admin/AdminFaq';
-import AdminTestimonials from './pages/admin/AdminTestimonials';
-import AdminStaticPages from './pages/admin/AdminStaticPages';
-import AdminBiodataListPage from './pages/admin/AdminBiodataListPage';
-import BlankBiodataFormPrintPage from './pages/print/BlankBiodataFormPrintPage';
+// Lazy-loaded Member Pages
+const DashboardPage = lazy(() => import('./pages/member/dashboard/DashboardPage'));
+const ProfileViewPage = lazy(() => import('./pages/member/profile/ProfileViewPage'));
+const ProfileEditPage = lazy(() => import('./pages/member/profile/ProfileEditPage'));
+const ProfileCompletePage = lazy(() => import('./pages/member/profile/ProfileCompletePage'));
+const BiodataEntryPage = lazy(() => import('./pages/member/profile/BiodataEntryPage'));
+const SearchPage = lazy(() => import('./pages/member/search/SearchPage'));
+const MatchesPage = lazy(() => import('./pages/member/search/MatchesPage'));
+const HoroscopeMatchingPage = lazy(() => import('./pages/member/search/HoroscopeMatchingPage'));
+const MessagesPage = lazy(() => import('./pages/member/messages/MessagesPage'));
+const ChatPage = lazy(() => import('./pages/member/messages/ChatPage'));
+const InterestsPage = lazy(() => import('./pages/member/messages/InterestsPage'));
+const PremiumPage = lazy(() => import('./pages/member/premium/PremiumPage'));
+const PaymentSuccessPage = lazy(() => import('./pages/member/premium/PaymentSuccessPage'));
+const ProfileViewersPage = lazy(() => import('./pages/member/profile/ProfileViewersPage'));
+const PaymentHistoryPage = lazy(() => import('./pages/member/payments/PaymentHistoryPage'));
 
-// Super Admin Pages
-import SuperAdminDashboard from './pages/super-admin/SuperAdminDashboard';
-import SuperAdminCommunities from './pages/super-admin/SuperAdminCommunities';
-import SuperAdminAdmins from './pages/super-admin/SuperAdminAdmins';
-import SuperAdminRevenue from './pages/super-admin/SuperAdminRevenue';
-import SuperAdminSettings from './pages/super-admin/SuperAdminSettings';
-import SuperAdminPlans from './pages/super-admin/SuperAdminPlans';
-import SuperAdminAuditLogs from './pages/super-admin/SuperAdminAuditLogs';
-import SuperAdminSystemSettings from './pages/super-admin/SuperAdminSystemSettings';
-import SuperAdminReports from './pages/super-admin/SuperAdminReports';
-import SuperAdminUsers from './pages/super-admin/SuperAdminUsers';
+// Lazy-loaded Admin Pages
+const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
+const AdminUsers = lazy(() => import('./pages/admin/AdminUsers'));
+const AdminProfiles = lazy(() => import('./pages/admin/AdminProfiles'));
+const AdminCommunities = lazy(() => import('./pages/admin/AdminCommunities'));
+const AdminPlans = lazy(() => import('./pages/admin/AdminPlans'));
+const AdminPayments = lazy(() => import('./pages/admin/AdminPayments'));
+const AdminBlogs = lazy(() => import('./pages/admin/AdminBlogs'));
+const AdminSuccessStories = lazy(() => import('./pages/admin/AdminSuccessStories'));
+const AdminLogs = lazy(() => import('./pages/admin/AdminLogs'));
+const AdminSettings = lazy(() => import('./pages/admin/AdminSettings'));
+const AdminAiBiodata = lazy(() => import('./pages/admin/AdminAiBiodata'));
+const AdminFaq = lazy(() => import('./pages/admin/AdminFaq'));
+const AdminTestimonials = lazy(() => import('./pages/admin/AdminTestimonials'));
+const AdminStaticPages = lazy(() => import('./pages/admin/AdminStaticPages'));
+const AdminBiodataListPage = lazy(() => import('./pages/admin/AdminBiodataListPage'));
+const BlankBiodataFormPrintPage = lazy(() => import('./pages/print/BlankBiodataFormPrintPage'));
 
-// Error Pages
-import NotFoundPage from './pages/public/NotFoundPage';
-import UnauthorizedPage from './pages/public/UnauthorizedPage';
+// Lazy-loaded Super Admin Pages
+const SuperAdminDashboard = lazy(() => import('./pages/super-admin/SuperAdminDashboard'));
+const SuperAdminCommunities = lazy(() => import('./pages/super-admin/SuperAdminCommunities'));
+const SuperAdminAdmins = lazy(() => import('./pages/super-admin/SuperAdminAdmins'));
+const SuperAdminRevenue = lazy(() => import('./pages/super-admin/SuperAdminRevenue'));
+const SuperAdminSettings = lazy(() => import('./pages/super-admin/SuperAdminSettings'));
+const SuperAdminPlans = lazy(() => import('./pages/super-admin/SuperAdminPlans'));
+const SuperAdminAuditLogs = lazy(() => import('./pages/super-admin/SuperAdminAuditLogs'));
+const SuperAdminSystemSettings = lazy(() => import('./pages/super-admin/SuperAdminSystemSettings'));
+const SuperAdminReports = lazy(() => import('./pages/super-admin/SuperAdminReports'));
+const SuperAdminUsers = lazy(() => import('./pages/super-admin/SuperAdminUsers'));
+
+// Lazy-loaded Error Pages
+const NotFoundPage = lazy(() => import('./pages/public/NotFoundPage'));
+const UnauthorizedPage = lazy(() => import('./pages/public/UnauthorizedPage'));
+
+const PageLoader = () => (
+  <div className="min-h-[60vh] flex items-center justify-center">
+    <div className="w-8 h-8 border-4 border-primary/30 border-t-primary rounded-full animate-spin" />
+  </div>
+);
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -172,7 +180,8 @@ function App() {
       <BrowserRouter>
         <ScrollToTop />
         <MaintenanceEnforcer>
-          <Routes>
+          <Suspense fallback={<PageLoader />}>
+            <Routes>
           {/* ── Public & Auth Routes ── */}
           <Route element={<PublicLayout />}>
             <Route path="/" element={<LandingPage />} />
@@ -311,7 +320,8 @@ function App() {
           {/* ── Error Routes ── */}
           <Route path="/unauthorized" element={<UnauthorizedPage />} />
           <Route path="*" element={<NotFoundPage />} />
-        </Routes>
+            </Routes>
+          </Suspense>
         </MaintenanceEnforcer>
       </BrowserRouter>
 

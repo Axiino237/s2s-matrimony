@@ -1385,7 +1385,7 @@ const ProfileViewPage = () => {
                 const matchName = `${m.firstName || ''} ${m.lastName || ''}`.trim() || m.displayName || 'Member';
                 const matchCity = typeof m.city === 'object' ? m.city?.name : m.city || 'Chennai';
                 const matchEdu = m.education?.degree || m.occupation?.designation || 'Graduate';
-                const matchPhoto = m.photos?.[0]?.url || (m.gender === 'FEMALE' ? '/images/bride.png' : '/images/groom.png');
+                const matchPhoto = m.photos?.[0]?.url || (m.gender === 'FEMALE' ? '/images/bride.webp' : '/images/groom.webp');
 
                 return (
                   <Link
@@ -1399,7 +1399,7 @@ const ProfileViewPage = () => {
                       className="w-10 h-10 rounded-xl object-cover object-top border border-slate-200 flex-shrink-0 group-hover:scale-105 transition-transform"
                       style={{ objectPosition: 'top center' }}
                       onError={(e) => {
-                        (e.target as HTMLImageElement).src = m.gender === 'FEMALE' ? '/images/bride.png' : '/images/groom.png';
+                        (e.target as HTMLImageElement).src = m.gender === 'FEMALE' ? '/images/bride.webp' : '/images/groom.webp';
                       }}
                     />
                     <div className="flex-1 min-w-0">

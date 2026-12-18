@@ -1,9 +1,10 @@
-import { Controller, Get, Post, Body, Req, HttpCode, HttpStatus } from '@nestjs/common';
+import { Controller, Get, Post, Body, Req, HttpCode, HttpStatus, BadRequestException } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { AppService } from './app.service';
 import { MailService } from './mail/mail.service';
 import { Public } from './common/decorators/rbac.decorator';
 import { ContactUsDto } from './mail/dto/contact-us.dto';
+import { assertAllowedEmailDomain } from './common/email-blocklist.util';
 
 @ApiTags('General')
 @Controller()
@@ -37,6 +38,10 @@ export class AppController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Submit Contact Us message and deliver to admin inbox' })
   async submitContact(@Body() dto: ContactUsDto) {
+    if (dto.website && dto.website.trim().length > 0) {
+      throw new BadRequestException('Invalid submission.');
+    }
+    assertAllowedEmailDomain(dto.email);
     return this.mailService.sendContactUsEmail(dto);
   }
 }

@@ -12,6 +12,7 @@ import { ROLE_PERMISSIONS, Role } from '../common/enums/rbac.enum';
 import { devStore, devOtpStore } from '../common/dev-store';
 import { EntitlementsService } from '../common/entitlements.service';
 import { checkIsMaintenanceModeActive } from '../common/maintenance.util';
+import { assertAllowedEmailDomain } from '../common/email-blocklist.util';
 
 @Injectable()
 export class AuthService {
@@ -35,6 +36,7 @@ export class AuthService {
   }
 
   async register(dto: RegisterDto) {
+    assertAllowedEmailDomain(dto.email);
     const isMaintenance = await checkIsMaintenanceModeActive(this.prisma);
     if (isMaintenance) {
       throw new ServiceUnavailableException({
@@ -372,20 +374,10 @@ export class AuthService {
       });
     } catch (err: any) {
       console.error('CRITICAL PRISMA DB ERROR:', err?.message || err);
-      // If DB is offline in development, fallback for demo credentials
-      const demoResponse = await this.getDemoAuthResponse(dto);
-      if (demoResponse) {
-        return demoResponse;
-      }
       throw new UnauthorizedException(`Database unavailable: ${err?.message || err}`);
     }
 
     if (!user || !user.passwordHash) {
-      // Fallback for demo users if database is empty/unseeded
-      const demoResponse = await this.getDemoAuthResponse(dto);
-      if (demoResponse) {
-        return demoResponse;
-      }
       throw new UnauthorizedException('Invalid email or password');
     }
 
@@ -1202,42 +1194,5 @@ export class AuthService {
     }).catch(() => null);
 
     return { success: true };
-  }
-
-  private async getDemoAuthResponse(dto: LoginDto) {
-    if (!this.allowDevAuth) return null;
-
-    let role: string | null = null;
-    let authRes: any = null;
-
-    if (dto.email === 'superadmin@s2smatrimony.com' && dto.password === 'admin123') {
-      role = 'SUPER_ADMIN';
-      authRes = this.generateAuthResponse('super-admin-001', dto.email, '+919999999999', ['SUPER_ADMIN'], 'ELITE');
-    } else if (dto.email === 'admin@s2smatrimony.com' && dto.password === 'admin123') {
-      role = 'ADMIN';
-      authRes = this.generateAuthResponse('admin-001', dto.email, '+918888888888', ['ADMIN'], 'GOLD');
-    } else if (dto.email === 'kavitha@s2smatrimony.com' && dto.password === 'admin123') {
-      role = 'MEMBER';
-      authRes = this.generateAuthResponse('user-001', dto.email, '+919876543210', ['MEMBER'], 'FREE');
-    } else if (dto.email === 'karthik@s2smatrimony.com' && (dto.password === 'admin123' || dto.password === 'Password@123')) {
-      role = 'MEMBER';
-      authRes = this.generateAuthResponse('user-male-001', dto.email, '+919876543211', ['MEMBER'], 'GOLD');
-    }
-
-    if (!authRes) return null;
-
-    if (role !== 'SUPER_ADMIN' && role !== 'ADMIN') {
-      const isMaintenance = await checkIsMaintenanceModeActive(this.prisma);
-      if (isMaintenance) {
-        throw new ServiceUnavailableException({
-          statusCode: 503,
-          error: 'Service Unavailable',
-          message: 'The platform is currently undergoing scheduled maintenance. Regular member login is temporarily unavailable.',
-          maintenance: true,
-        });
-      }
-    }
-
-    return authRes;
   }
 }
